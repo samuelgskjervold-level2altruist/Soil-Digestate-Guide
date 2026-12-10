@@ -1,0 +1,173 @@
+/* Pure calculation: soil test + digestate + rules -> recommendation object.
+ * Follows the order in the research doc's "Decision logic" section.
+ * No page code here, so it can be tested on its own (node test/calc.test.js). */
+(function (root) {
+  const G_PER_LB = 453.592;
+  const L_PER_GAL = 3.78541;
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+  const has = v => v !== null && v !== undefined && v !== "" && !isNaN(v);
+
+  function calculate(soil, dig, R) {
+    const stops = [], warnings = [], notes = [];
+    const crops = Array.isArray(R.crops) ? Object.fromEntries(R.crops.map(c => [c.key, c])) : R.crops;
+    const methods = Array.isArray(R.applicationMethods) ? Object.fromEntries(R.applicationMethods.map(m => [m.key, m])) : R.applicationMethods;
+    const crop = crops[soil.crop];
+    if (!crop) throw new Error("Unknown crop: " + soil.crop);
+    const method = methods[soil.method] || methods.incorporated || Object.values(methods)[0];
+    const per100 = soil.area_sqft / 100;
+
+    // ---------- 1. Safety gates ----------
+    if (has(soil.arsenic_ppm)) {
+      if (soil.arsenic_ppm > R.soilArsenic_ppm.stop) stops.push(`Soil arsenic (${soil.arsenic_ppm} ppm) is above ${R.soilArsenic_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
+      else if (soil.arsenic_ppm > R.soilArsenic_ppm.advise) warnings.push(`Soil arsenic (${soil.arsenic_ppm} ppm) is above ${R.soilArsenic_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
+    } else notes.push("No arsenic result. The Duwamish Valley is industrial, so include arsenic and lead in the soil test.");
+    if (has(soil.lead_ppm)) {
+      if (soil.lead_ppm > R.soilLead_ppm.stop) stops.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
+      else if (soil.lead_ppm > R.soilLead_ppm.advise) warnings.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
+    }
+    const metals = dig.metals_mgPerKgDM || {};
+    for (const [m, lim] of Object.entries(R.digestateMetalLimits_mgPerKgDM)) {
+      if (has(metals[m]) && metals[m] > lim) stops.push(`Digestate ${m} (${metals[m]} mg/kg) is above the EPA "exceptional quality" limit of ${lim} mg/kg. Do not use this batch.`);
+    }
+    const untestedMetals = Object.keys(R.digestateMetalLimits_mgPerKgDM).filter(m => !has(metals[m]));
+    if (untestedMetals.length) notes.push("This digestate batch has no result for: " + untestedMetals.join(", ") + ". Test metals before wide use.");
+
+    // ---------- 2. Season gate ----------
+    if (has(soil.month) && R.noApplyMonths.includes(Number(soil.month)))
+      stops.push(`${MONTHS[soil.month - 1]} is in the wet season (October to February). Winter rain washes nitrogen out before plants can use it. Wait until March.`);
+
+    // ---------- 3. Salt gate ----------
+    if (has(soil.soilECe)) {
+      if (soil.soilECe >= crop.saltECe) stops.push(`Soil salts (${soil.soilECe} dS/m) are at or above what ${crop.label.toLowerCase()} tolerates (${crop.saltECe} dS/m). Water deeply to wash salts down, then retest before adding digestate.`);
+      else if (soil.soilECe >= R.soilECe_general.marginal) warnings.push(`Soil salts (${soil.soilECe} dS/m) are marginal. Use the full dilution and water in well.`);
+    }
+
+    // Digestate form
+    if (dig.dryMatter_pct > R.fibreDryMatterAbove_pct)
+      stops.push(`This digestate is fibre (${dig.dryMatter_pct}% dry matter). Fibre releases little nitrogen in the first year, so use it as a soil conditioner like compost, not with this calculator.`);
+
+    // ---------- 4. N rate ----------
+    const need = R.cropNeed_lbN_per100sqft[soil.bedType || "newBed"][crop.group];
+    const perPpm = R.nitrateCredit_lbN_per100sqft_perPpm[String(soil.sampleDepth_in) === "12" ? "depth12in" : "depth6in"];
+    const nitrateCredit = has(soil.nitrateN_ppm) ? soil.nitrateN_ppm * perPpm : 0;
+    if (!has(soil.nitrateN_ppm)) notes.push("No nitrate result, so no credit was given for nitrogen already in the soil.");
+
+    const omCredit = has(soil.om_pct) ? soil.om_pct * R.omCredit_lbN_per100sqft_perPctOM : null;
+    let respCredit = null;
+    if (has(soil.co2Burst_ppm)) {
+      respCredit = soil.co2Burst_ppm < R.co2Burst_minUsable_ppm ? 0
+        : (soil.co2Burst_ppm / R.co2Burst_CtoN * R.co2Burst_ppmToLbAcre) / 435.6;
+    }
+    let bioCredit = 0, bioCreditFrom = "none";
+    if (respCredit !== null && omCredit !== null) { bioCredit = Math.min(respCredit, omCredit); bioCreditFrom = respCredit <= omCredit ? "respiration" : "organic matter"; }
+    else if (respCredit !== null) { bioCredit = respCredit; bioCreditFrom = "respiration"; }
+    else if (omCredit !== null) { bioCredit = omCredit; bioCreditFrom = "organic matter"; }
+
+    const netN = Math.max(0, need - nitrateCredit - bioCredit);
+
+    // PAN per liter of digestate
+    const nh4 = has(dig.ammoniumN_gPerL) ? dig.ammoniumN_gPerL : dig.totalN_gPerL * R.defaultAmmoniumShare;
+    if (!has(dig.ammoniumN_gPerL)) notes.push("The digestate analysis has no ammonium-N value, so 70% of total N was assumed.");
+    const orgN = Math.max(0, dig.totalN_gPerL - nh4);
+    const M = dig.dryMatter_pct < 5 ? R.organicNAvailability.under5pctDM : R.organicNAvailability.from5to10pctDM;
+    const pan_gPerL = nh4 * method.R + orgN * M;
+    if (pan_gPerL <= 0) throw new Error("Digestate has no available nitrogen; check the digestate lab values.");
+
+    let L100 = (netN * G_PER_LB) / pan_gPerL;
+    let limitedBy = "nitrogen need";
+    if (netN === 0) notes.push("The soil already supplies enough nitrogen for this crop. No digestate is needed this season.");
+
+    // Annual total-N cap
+    const annualCapL = (R.maxAnnualTotalN_lb_per100sqft * G_PER_LB) / dig.totalN_gPerL;
+    if (L100 > annualCapL) { L100 = annualCapL; limitedBy = "yearly nitrogen limit"; }
+
+    // ---------- 5. P cap ----------
+    const p2o5 = has(dig.P2O5_gPerL) ? dig.P2O5_gPerL : has(dig.P_gPerL) ? dig.P_gPerL * 2.29 : 0;
+    const k2o  = has(dig.K2O_gPerL)  ? dig.K2O_gPerL  : has(dig.K_gPerL)  ? dig.K_gPerL * 1.20 : 0;
+    const P = R.soilP_ppm;
+    let pBand = "unknown";
+    if (has(soil.p_ppm)) pBand = soil.p_ppm > P.stop ? "very excessive" : soil.p_ppm > P.excessive ? "excessive" : soil.p_ppm > P.high ? "high" : soil.p_ppm < P.low ? "low" : "medium";
+    if (pBand === "very excessive") stops.push(`Soil phosphorus (${soil.p_ppm} ppm) is far too high. Do not add digestate; use a phosphorus-free nitrogen source and retest. Extra P can wash into the Duwamish.`);
+    else if ((pBand === "high" || pBand === "excessive") && p2o5 > 0) {
+      const capL = (R.maxP2O5_lb_per100sqft[pBand] * G_PER_LB) / p2o5;
+      if (capL < L100) { L100 = capL; limitedBy = "phosphorus"; notes.push("Soil phosphorus is already " + pBand + ", so the dose is capped. Make up any nitrogen shortfall with a low-phosphorus source."); }
+    }
+
+    // K
+    const K = R.soilK_ppm;
+    const kBand = !has(soil.k_ppm) ? "unknown" : soil.k_ppm > K.excessive ? "excessive" : soil.k_ppm > K.high ? "high" : soil.k_ppm < K.low ? "low" : "medium";
+    if (kBand === "excessive") warnings.push("Soil potassium is excessive. Digestate adds more; consider lower doses.");
+    if (kBand === "low") notes.push("Soil potassium is low. Digestate supplies some potassium, but you may need another potassium source.");
+
+    // ---------- 6. Split ----------
+    const mb = soil.microbialBiomass;
+    const MB = R.microbialBiomass_ugC_per_g;
+    const mbClass = !has(mb) ? "not tested" : mb < MB.low ? "low" : mb < MB.good ? "fair" : mb < MB.excellent ? "good" : "excellent";
+    let capPerDoseL = Math.min((R.maxPAN_perApplication_lb_per100sqft * G_PER_LB) / pan_gPerL, R.maxVolume_perApplication_gal_per100sqft * L_PER_GAL);
+    if (mbClass === "low") { capPerDoseL /= 2; notes.push("Soil microbial life is low, so doses are smaller and more frequent to avoid shocking soil microbes."); }
+
+    const stopped = stops.length > 0;
+    if (stopped) L100 = 0;
+    const nApps = L100 > 1e-9 ? Math.ceil(L100 / capPerDoseL - 1e-9) : 0;
+
+    // ---------- 7. Dilution ----------
+    const target = crop.saltSensitive ? R.targetDilutedEC.sensitive : R.targetDilutedEC.normal;
+    const dilutionParts = has(dig.ec_dS_per_m) ? Math.max(R.minDilutionParts, Math.ceil(dig.ec_dS_per_m / target) - 1) : Math.max(R.minDilutionParts, 4);
+    if (has(dig.chloride_mgPerL) && dig.chloride_mgPerL > R.chlorideWarn_mgPerL && crop.saltSensitive)
+      warnings.push(`Digestate chloride is high (${dig.chloride_mgPerL} mg/L) and ${crop.label.toLowerCase()} is salt-sensitive. Watch for leaf-edge burn.`);
+
+    // ---------- 8. Food safety ----------
+    const cls = dig.pathogenClass || "untreated";
+    const harvestDays = R.daysBeforeHarvest[cls][crop.touchesSoil ? "touchesSoil" : "offSoil"];
+    let timing;
+    if (cls === "untreated") timing = "preplant";
+    else if (cls === "treatedUntested") timing = "preplantOrBetweenRows";
+    else timing = "split";
+    if (cls !== "treatedTested") warnings.push(cls === "untreated"
+      ? "This digestate has not been pasteurised or heat-treated. Apply it only before planting, worked into the soil, never on growing plants."
+      : "This digestate has been heat-treated but has no current pathogen test. Apply only before planting or between rows, never on any part of a plant that is eaten.");
+
+    // ---------- 9. Advisory ----------
+    let pHAdvice = "Soil pH is in the good range for most vegetables.";
+    if (has(soil.pH)) {
+      if (soil.pH < R.pH.limeBelow) pHAdvice = "Soil is quite acidic. Work in garden lime before planting (OSU suggests 5 to 10 lb per 100 sq ft; a buffer pH test sets the exact amount). Digestate is still fine to use.";
+      else if (soil.pH < R.pH.min) pHAdvice = "Soil is slightly acidic. Digestate is alkaline and may raise pH a little; recheck next season.";
+      else if (soil.pH > R.pH.incorporateAbove) {
+        pHAdvice = "Soil is alkaline, so ammonia escapes faster. Work digestate in or water it in within 1 hour.";
+        if (soil.method !== "incorporated") warnings.push("Alkaline soil: switch to working the digestate in within 1 hour, or much of its nitrogen will be lost as ammonia.");
+      }
+    }
+    if (soil.method === "surface") warnings.push("Leaving digestate on the surface loses about 45% of its ammonium to the air. Working it in within 1 hour is better and needs less digestate.");
+    if (has(soil.om_pct) && soil.om_pct < R.lowOM_pct) notes.push("Organic matter is under 3%. Add compost too: liquid digestate adds nutrients but little lasting carbon.");
+
+    const totalL = L100 * per100;
+    const perAppL = nApps ? totalL / nApps : 0;
+    if (dig.isPlaceholder) warnings.unshift("Digestate values are placeholders, not DVSA lab results. Do not apply based on these numbers.");
+
+    return {
+      stopped, stops, warnings, notes,
+      area_sqft: soil.area_sqft, cropLabel: crop.label, cropGroup: crop.group, touchesSoil: crop.touchesSoil,
+      methodLabel: method.label, methodR: method.R,
+      need_lb100: need,
+      nitrateCredit_lb100: round(nitrateCredit, 3),
+      bioCredit_lb100: round(bioCredit, 3), bioCreditFrom,
+      netN_lb100: round(netN, 3),
+      pan_gPerL: round(pan_gPerL, 2),
+      limitedBy, pBand, kBand, mbClass,
+      p2o5Applied_lb100: round(L100 * p2o5 / G_PER_LB, 3),
+      k2oApplied_lb100: round(L100 * k2o / G_PER_LB, 3),
+      totalNApplied_lb100: round(L100 * dig.totalN_gPerL / G_PER_LB, 3),
+      pHAdvice, dilutionParts, targetEC: target,
+      applications: nApps, daysBetween: R.daysBetweenApplications, timing,
+      totalDigestate_L: round(totalL, 2), totalDigestate_gal: round(totalL / L_PER_GAL, 2),
+      perApp_L: round(perAppL, 2), perApp_gal: round(perAppL / L_PER_GAL, 2),
+      perAppWater_L: round(perAppL * dilutionParts, 1), perAppWater_gal: round(perAppL * dilutionParts / L_PER_GAL, 1),
+      pathogenClass: cls, harvestDays
+    };
+  }
+
+  const api = { calculate, MONTHS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.DigestateCalc = api;
+})(this);

@@ -1,0 +1,269 @@
+{
+  "version": "0.2-research-draft",
+  "crops": [
+    {
+      "key": "bean",
+      "label": "Beans",
+      "group": "light",
+      "saltECe": 1,
+      "touchesSoil": false,
+      "saltSensitive": true
+    },
+    {
+      "key": "cucumber",
+      "label": "Cucumber",
+      "group": "light",
+      "saltECe": 2.5,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "radish",
+      "label": "Radish",
+      "group": "light",
+      "saltECe": 1.2,
+      "touchesSoil": true,
+      "saltSensitive": true
+    },
+    {
+      "key": "spinach",
+      "label": "Spinach",
+      "group": "light",
+      "saltECe": 2,
+      "touchesSoil": true,
+      "saltSensitive": false
+    },
+    {
+      "key": "squash",
+      "label": "Squash / zucchini",
+      "group": "light",
+      "saltECe": 4.9,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "carrot",
+      "label": "Carrot",
+      "group": "medium",
+      "saltECe": 1,
+      "touchesSoil": true,
+      "saltSensitive": true
+    },
+    {
+      "key": "corn",
+      "label": "Sweet corn",
+      "group": "medium",
+      "saltECe": 1.7,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "lettuce",
+      "label": "Lettuce / salad greens",
+      "group": "medium",
+      "saltECe": 1.3,
+      "touchesSoil": true,
+      "saltSensitive": true
+    },
+    {
+      "key": "onion",
+      "label": "Onion",
+      "group": "medium",
+      "saltECe": 1.2,
+      "touchesSoil": true,
+      "saltSensitive": true
+    },
+    {
+      "key": "pepper",
+      "label": "Pepper",
+      "group": "medium",
+      "saltECe": 1.5,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "tomato",
+      "label": "Tomato",
+      "group": "medium",
+      "saltECe": 2.5,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "beet",
+      "label": "Beet",
+      "group": "medium",
+      "saltECe": 4,
+      "touchesSoil": true,
+      "saltSensitive": false
+    },
+    {
+      "key": "broccoli",
+      "label": "Broccoli",
+      "group": "heavy",
+      "saltECe": 2.8,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "cabbage",
+      "label": "Cabbage / kale",
+      "group": "heavy",
+      "saltECe": 1.8,
+      "touchesSoil": true,
+      "saltSensitive": false
+    },
+    {
+      "key": "cauliflower",
+      "label": "Cauliflower",
+      "group": "heavy",
+      "saltECe": 1.8,
+      "touchesSoil": false,
+      "saltSensitive": false
+    },
+    {
+      "key": "celery",
+      "label": "Celery",
+      "group": "heavy",
+      "saltECe": 1.8,
+      "touchesSoil": true,
+      "saltSensitive": false
+    },
+    {
+      "key": "potato",
+      "label": "Potato",
+      "group": "heavy",
+      "saltECe": 1.7,
+      "touchesSoil": true,
+      "saltSensitive": false
+    }
+  ],
+  "cropNeed_lbN_per100sqft": {
+    "newBed": {
+      "light": 0.19,
+      "medium": 0.29,
+      "heavy": 0.39
+    },
+    "establishedBed": {
+      "light": 0.05,
+      "medium": 0.17,
+      "heavy": 0.24
+    }
+  },
+  "applicationMethods": [
+    {
+      "key": "incorporated",
+      "label": "Poured in a trench or drenched into moist soil and watered in / covered within 1 hour",
+      "R": 0.95
+    },
+    {
+      "key": "banded",
+      "label": "Banded along rows and partly worked in",
+      "R": 0.8
+    },
+    {
+      "key": "nextDay",
+      "label": "Spread on the surface and worked in the next day",
+      "R": 0.7
+    },
+    {
+      "key": "surface",
+      "label": "Spread on the surface and left",
+      "R": 0.55
+    }
+  ],
+  "organicNAvailability": {
+    "under5pctDM": 0.4,
+    "from5to10pctDM": 0.3
+  },
+  "fibreDryMatterAbove_pct": 10,
+  "defaultAmmoniumShare": 0.7,
+  "nitrateCredit_lbN_per100sqft_perPpm": {
+    "depth6in": 0.004,
+    "depth12in": 0.008
+  },
+  "co2Burst_CtoN": 14,
+  "co2Burst_ppmToLbAcre": 2,
+  "co2Burst_minUsable_ppm": 20,
+  "omCredit_lbN_per100sqft_perPctOM": 0.02,
+  "maxPAN_perApplication_lb_per100sqft": 0.15,
+  "maxVolume_perApplication_gal_per100sqft": 12,
+  "maxAnnualTotalN_lb_per100sqft": 0.51,
+  "daysBetweenApplications": 21,
+  "soilP_ppm": {
+    "low": 20,
+    "high": 40,
+    "excessive": 100,
+    "stop": 200
+  },
+  "maxP2O5_lb_per100sqft": {
+    "high": 0.15,
+    "excessive": 0.1
+  },
+  "soilK_ppm": {
+    "low": 150,
+    "high": 250,
+    "excessive": 800
+  },
+  "pH": {
+    "limeBelow": 5.5,
+    "min": 6,
+    "max": 7,
+    "incorporateAbove": 7.5
+  },
+  "soilECe_general": {
+    "marginal": 1,
+    "unsuitable": 2.5
+  },
+  "targetDilutedEC": {
+    "normal": 3,
+    "sensitive": 2
+  },
+  "minDilutionParts": 2,
+  "chlorideWarn_mgPerL": 1000,
+  "microbialBiomass_ugC_per_g": {
+    "low": 200,
+    "good": 400,
+    "excellent": 600
+  },
+  "lowOM_pct": 3,
+  "soilArsenic_ppm": {
+    "advise": 20,
+    "stop": 100
+  },
+  "soilLead_ppm": {
+    "advise": 250,
+    "stop": 500
+  },
+  "digestateMetalLimits_mgPerKgDM": {
+    "As": 41,
+    "Cd": 39,
+    "Cu": 1500,
+    "Pb": 300,
+    "Hg": 17,
+    "Ni": 420,
+    "Se": 100,
+    "Zn": 2800
+  },
+  "noApplyMonths": [
+    10,
+    11,
+    12,
+    1,
+    2
+  ],
+  "daysBeforeHarvest": {
+    "untreated": {
+      "touchesSoil": 120,
+      "offSoil": 90
+    },
+    "treatedUntested": {
+      "touchesSoil": 120,
+      "offSoil": 90
+    },
+    "treatedTested": {
+      "touchesSoil": 14,
+      "offSoil": 0
+    }
+  }
+}

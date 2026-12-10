@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soil Test to Digestate Guide (draft)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 id="page-title">Soil Test to Digestate Guide</h1>
+    <p class="sub" id="page-intro">Enter your garden bed's soil test results and get step-by-step instructions for applying DVSA food-waste digestate.</p>
+    <div class="banner" id="page-banner">Draft version. Rules now follow cited extension and regulatory sources, but some values are still estimates, and the digestate values are placeholders until DVSA lab results are in. Do not apply digestate based on these results yet.</div>
+  </header>
+
+  <main>
+    <form id="soil-form" novalidate>
+      <fieldset>
+        <legend>1. Your garden bed</legend>
+        <label>Bed area (square feet)
+          <input type="number" name="area_sqft" min="1" step="any" value="32" required>
+          <small>A 4 ft × 8 ft bed is 32 sq ft.</small>
+        </label>
+        <label>What will you grow?
+          <select name="crop" id="crop"></select>
+        </label>
+        <label>Bed history
+          <select name="bedType">
+            <option value="newBed">New bed, or few years of compost/amendments</option>
+            <option value="establishedBed">Established bed with years of compost/amendments</option>
+          </select>
+        </label>
+        <label>How will you apply the digestate?
+          <select name="method" id="method"></select>
+        </label>
+        <label>Month you plan to apply
+          <select name="month" id="month"></select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Soil test results</legend>
+        <label>pH <input type="number" name="pH" step="0.1" min="3" max="10" value="6.5" required></label>
+        <label>Nitrate-N (ppm) <input type="number" name="nitrateN_ppm" step="any" min="0" value="10"></label>
+        <label>Sample depth
+          <select name="sampleDepth_in"><option value="6">0–6 inches</option><option value="12">0–12 inches</option></select>
+        </label>
+        <label>Phosphorus, Bray P1 (ppm) <input type="number" name="p_ppm" step="any" min="0" value="30"></label>
+        <label>Potassium, K (ppm) <input type="number" name="k_ppm" step="any" min="0" value="200"></label>
+        <label>Organic matter (%) <input type="number" name="om_pct" step="0.1" min="0" value="4"></label>
+        <label>CO₂ respiration (Solvita CO₂-burst, ppm CO₂-C) <input type="number" name="co2Burst_ppm" step="any" min="0" value="60"></label>
+        <label>Microbial biomass (µg C per g soil, e.g. microBIOMETER) <input type="number" name="microbialBiomass" step="any" min="0" value="250"></label>
+        <label>Soil salts, EC (saturated paste, dS/m) <input type="number" name="soilECe" step="any" min="0"></label>
+        <label>Lead, Pb (ppm) <input type="number" name="lead_ppm" step="any" min="0"></label>
+        <label>Arsenic, As (ppm) <input type="number" name="arsenic_ppm" step="any" min="0"></label>
+        <small>Leave a box empty if you don't have that result.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Digestate batch</legend>
+        <div id="digestate-info"></div>
+        <small>These values come from the current digestate lab analysis. Editors can update them at <a href="/admin/">/admin</a>.</small>
+      </fieldset>
+
+      <button type="submit">Get application instructions</button>
+    </form>
+
+    <section id="result" hidden aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p><span id="page-footer">Built for the Duwamish Valley Sustainability Association community-garden digestate study.</span> Rules version <span id="rules-version"></span>.</p>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

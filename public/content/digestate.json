@@ -1,0 +1,27 @@
+{
+  "batchName": "PLACEHOLDER batch (no lab data yet)",
+  "sampleDate": "",
+  "isPlaceholder": true,
+  "dryMatter_pct": 4,
+  "totalN_gPerL": 4.8,
+  "ammoniumN_gPerL": 3.8,
+  "P2O5_gPerL": 1.1,
+  "P_gPerL": null,
+  "K2O_gPerL": 2.4,
+  "K_gPerL": null,
+  "pH": 8,
+  "ec_dS_per_m": 15,
+  "chloride_mgPerL": null,
+  "pathogenClass": "untreated",
+  "metals_mgPerKgDM": {
+    "As": null,
+    "Cd": null,
+    "Cu": null,
+    "Pb": null,
+    "Hg": null,
+    "Ni": null,
+    "Se": null,
+    "Zn": null
+  },
+  "notes": ""
+}
