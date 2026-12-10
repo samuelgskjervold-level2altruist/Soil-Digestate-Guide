@@ -2,6 +2,24 @@
 # Sign in at https://app.pagescms.org with GitHub and open this repo.
 # Every form edits one JSON file in public/content/. Saving commits to GitHub and Vercel republishes.
 
+media:
+- name: reports
+  label: Lab reports
+  input: public/reports
+  output: /reports
+  extensions:
+  - pdf
+  rename: safe
+  maxsize: 10MB
+- name: images
+  label: Images
+  input: public/images
+  output: /images
+  categories:
+  - image
+  rename: safe
+commit:
+  identity: user
 content:
 - name: toxscreens
   label: PPF safety test results
@@ -38,8 +56,11 @@ content:
       label: Lab name
       type: string
     - name: reportUrl
-      label: Link to full lab report (optional)
-      type: string
+      label: Lab report PDF (optional)
+      type: file
+      options:
+        media: reports
+      description: Upload the lab's PDF. It will be public on the site, so check it has no home addresses or private details.
     - name: ecoli_CFUperG
       label: E. coli (CFU per gram)
       type: number
@@ -640,9 +661,10 @@ content:
     label: Site name (top left)
     type: string
   - name: logoUrl
-    label: Logo image link (optional)
-    type: string
-    description: Upload the logo to public/images/ and put e.g. images/logo.png here.
+    label: Logo (optional)
+    type: image
+    options:
+      media: images
   - name: heroTitle
     label: Big headline
     type: string
