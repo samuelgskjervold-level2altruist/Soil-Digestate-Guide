@@ -1,8 +1,8 @@
 /* Page wiring: fills the form, reads inputs, shows instructions. */
 (async function () {
   const load = f => fetch("content/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-  let R, D, P;
-  try { [R, D, P] = await Promise.all([load("rules.json"), load("digestate.json"), load("page.json")]); }
+  let R, D, P, T;
+  try { [R, D, P, T] = await Promise.all([load("rules.json"), load("digestate.json"), load("page.json"), load("toxscreens.json")]); }
   catch (e) {
     document.getElementById("result").hidden = false;
     document.getElementById("result").innerHTML = '<p class="warn">Could not load the site settings. If you opened index.html straight from your computer, run a local server instead (see README).</p>';
@@ -11,6 +11,37 @@
   for (const [id, key] of [["page-title", "title"], ["page-intro", "intro"], ["page-banner", "banner"], ["page-footer", "footer"]])
     if (P[key]) document.getElementById(id).textContent = P[key];
   if (P.title) document.title = P.title;
+
+
+  function fmtDate(d) {
+    if (!d) return "date not given";
+    const x = new Date(d);
+    return isNaN(x) ? String(d) : x.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  }
+  function renderSafety() {
+    const el = document.getElementById("safety");
+    const screens = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")));
+    const head = `<h2>${esc(T.heading || "Digestate safety test results")}</h2>${T.intro ? `<p>${esc(T.intro)}</p>` : ""}`;
+    if (!screens.length) {
+      el.innerHTML = head + `<div class="pill untested">No test results have been posted yet.</div>`;
+      return;
+    }
+    const label = { pass: "Within safe limits", fail: "Above a safe limit", partial: "Within limits so far (some tests not done)", untested: "Not tested yet", noLimit: "No set limit" };
+    const latest = screens[0];
+    const ev = DigestateCalc.evaluateScreen(latest, R);
+    const rows = ev.items.map(i => `<tr class="${i.status}"><td>${esc(i.name)}</td><td>${i.value === null ? "—" : esc(i.value) + " " + esc(i.unit)}</td><td>${i.limit === null ? "—" : esc(i.limit) + (typeof i.limit === "number" ? " " + esc(i.unit) : "")}</td><td>${label[i.status]}</td></tr>`).join("");
+    const history = screens.map(s => { const e = DigestateCalc.evaluateScreen(s, R); return `<tr class="${e.overall}"><td>${fmtDate(s.sampleDate)}</td><td>${esc(s.batchName || "")}</td><td>${esc(s.lab || "")}</td><td>${label[e.overall]}</td><td>${s.reportUrl ? `<a href="${esc(s.reportUrl)}" target="_blank" rel="noopener">Report</a>` : ""}</td></tr>`; }).join("");
+    el.innerHTML = head + `
+      <div class="pill ${ev.overall}">${label[ev.overall]}</div>
+      <p><strong>Latest sample:</strong> ${fmtDate(latest.sampleDate)}${latest.batchName ? " · " + esc(latest.batchName) : ""}${latest.lab ? " · tested by " + esc(latest.lab) : ""}${latest.reportUrl ? ` · <a href="${esc(latest.reportUrl)}" target="_blank" rel="noopener">full lab report</a>` : ""}</p>
+      ${ev.failed.length ? `<div class="stop">✋ Above the safe limit: ${ev.failed.map(i => esc(i.name)).join(", ")}. Do not use this batch.</div>` : ""}
+      ${latest.notes ? `<p>${esc(latest.notes)}</p>` : ""}
+      <details><summary>See every result from this test</summary>
+        <table class="tox"><tr><th>Test</th><th>Result</th><th>Safe limit</th><th></th></tr>${rows}</table>
+        <p><small>Metal limits: US EPA "exceptional quality" levels for land-applied material (40 CFR 503). Bacteria limits: UK PAS 110 digestate standard.</small></p>
+      </details>
+      ${screens.length > 1 ? `<details><summary>All past tests (${screens.length})</summary><table class="tox"><tr><th>Sampled</th><th>Batch</th><th>Lab</th><th>Result</th><th></th></tr>${history}</table></details>` : ""}`;
+  }
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
   document.getElementById("rules-version").textContent = R.version;
@@ -37,6 +68,8 @@
        <dt>Pathogen status</dt><dd>${esc(classLabel[D.pathogenClass] || D.pathogenClass)}</dd>
      </dl>`;
 
+  renderSafety();
+
   const num = name => { const v = form.elements[name].value.trim(); return v === "" ? null : Number(v); };
 
   form.addEventListener("submit", e => {
@@ -51,7 +84,7 @@
       co2Burst_ppm: num("co2Burst_ppm"), microbialBiomass: num("microbialBiomass"),
       soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm")
     };
-    try { render(DigestateCalc.calculate(soil, D, R)); }
+    try { render(DigestateCalc.calculate(soil, D, R, T)); }
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   });
 

@@ -8,7 +8,42 @@
   const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
   const has = v => v !== null && v !== undefined && v !== "" && !isNaN(v);
 
-  function calculate(soil, dig, R) {
+
+  const METALS = ["As", "Cd", "Cu", "Pb", "Hg", "Ni", "Se", "Zn"];
+  const METAL_NAMES = { As: "Arsenic", Cd: "Cadmium", Cu: "Copper", Pb: "Lead", Hg: "Mercury", Ni: "Nickel", Se: "Selenium", Zn: "Zinc" };
+
+  // Newest test result first (by sample date).
+  function latestScreen(tox) {
+    const list = (tox && tox.screens) || [];
+    return [...list].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")))[0] || null;
+  }
+
+  // Compare one lab result with the safety limits. status: "pass" | "fail" | "untested".
+  function evaluateScreen(s, R) {
+    const items = [];
+    const PL = R.pathogenLimits || { ecoliMax_CFUperG: 1000, salmonellaMustBeAbsent: true };
+    items.push({ group: "Bacteria", name: "E. coli", value: has(s.ecoli_CFUperG) ? s.ecoli_CFUperG : null, unit: "CFU/g", limit: PL.ecoliMax_CFUperG,
+      status: !has(s.ecoli_CFUperG) ? "untested" : s.ecoli_CFUperG <= PL.ecoliMax_CFUperG ? "pass" : "fail" });
+    const sal = s.salmonella || "notTested";
+    items.push({ group: "Bacteria", name: "Salmonella", value: sal === "absent" ? "Not detected" : sal === "present" ? "Detected" : null, unit: "in 25 g", limit: "Not detected",
+      status: sal === "notTested" ? "untested" : sal === "absent" || !PL.salmonellaMustBeAbsent ? "pass" : "fail" });
+    const m = s.metals_mgPerKgDM || {};
+    for (const k of METALS) {
+      const lim = R.digestateMetalLimits_mgPerKgDM[k];
+      items.push({ group: "Metals", name: `${METAL_NAMES[k]} (${k})`, value: has(m[k]) ? m[k] : null, unit: "mg/kg", limit: lim,
+        status: !has(m[k]) ? "untested" : m[k] <= lim ? "pass" : "fail" });
+    }
+    for (const o of s.otherTests || []) {
+      items.push({ group: "Other", name: o.name, value: has(o.value) ? o.value : null, unit: o.unit || "", limit: has(o.limit) ? o.limit : null,
+        status: !has(o.value) ? "untested" : !has(o.limit) ? "noLimit" : o.value <= o.limit ? "pass" : "fail" });
+    }
+    const failed = items.filter(i => i.status === "fail");
+    const tested = items.filter(i => i.status !== "untested");
+    const overall = failed.length ? "fail" : tested.length === 0 ? "untested" : items.some(i => i.status === "untested") ? "partial" : "pass";
+    return { items, failed, overall };
+  }
+
+  function calculate(soil, dig, R, tox) {
     const stops = [], warnings = [], notes = [];
     const crops = Array.isArray(R.crops) ? Object.fromEntries(R.crops.map(c => [c.key, c])) : R.crops;
     const methods = Array.isArray(R.applicationMethods) ? Object.fromEntries(R.applicationMethods.map(m => [m.key, m])) : R.applicationMethods;
@@ -26,12 +61,18 @@
       if (soil.lead_ppm > R.soilLead_ppm.stop) stops.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
       else if (soil.lead_ppm > R.soilLead_ppm.advise) warnings.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
     }
-    const metals = dig.metals_mgPerKgDM || {};
+    const latest = latestScreen(tox);
+    const metals = (latest && latest.metals_mgPerKgDM) || dig.metals_mgPerKgDM || {};
+    if (latest) {
+      const ev = evaluateScreen(latest, R);
+      const bad = ev.failed.filter(i => i.group === "Bacteria");
+      if (bad.length) stops.push(`The latest safety test (${String(latest.sampleDate).slice(0, 10)}) found ${bad.map(i => i.name).join(" and ")} above the safe limit. Do not use this digestate until a new test passes.`);
+    } else notes.push("No safety test results have been posted for the digestate yet.");
     for (const [m, lim] of Object.entries(R.digestateMetalLimits_mgPerKgDM)) {
       if (has(metals[m]) && metals[m] > lim) stops.push(`Digestate ${m} (${metals[m]} mg/kg) is above the EPA "exceptional quality" limit of ${lim} mg/kg. Do not use this batch.`);
     }
     const untestedMetals = Object.keys(R.digestateMetalLimits_mgPerKgDM).filter(m => !has(metals[m]));
-    if (untestedMetals.length) notes.push("This digestate batch has no result for: " + untestedMetals.join(", ") + ". Test metals before wide use.");
+    if (untestedMetals.length) notes.push("The latest digestate test has no result for: " + untestedMetals.join(", ") + ". Test metals before wide use.");
 
     // ---------- 2. Season gate ----------
     if (has(soil.month) && R.noApplyMonths.map(Number).includes(Number(soil.month)))
@@ -167,7 +208,7 @@
     };
   }
 
-  const api = { calculate, MONTHS };
+  const api = { calculate, MONTHS, latestScreen, evaluateScreen };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DigestateCalc = api;
 })(this);

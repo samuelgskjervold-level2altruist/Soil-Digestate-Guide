@@ -265,5 +265,9 @@
       "touchesSoil": 14,
       "offSoil": 0
     }
+  },
+  "pathogenLimits": {
+    "ecoliMax_CFUperG": 1000,
+    "salmonellaMustBeAbsent": true
   }
 }

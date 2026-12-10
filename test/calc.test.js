@@ -46,3 +46,20 @@ assert(Math.abs(c({ area_sqft: 200 }).totalDigestate_L - 2 * r.totalDigestate_L)
 // yearly total-N cap respected
 for (const crop of R.crops.map(c => c.key)) assert(c({ crop, nitrateN_ppm: 0, om_pct: 0, co2Burst_ppm: 0 }).totalNApplied_lb100 <= R.maxAnnualTotalN_lb_per100sqft + 1e-6);
 console.log("All tests passed");
+
+// ---- Safety test results ----
+const { latestScreen, evaluateScreen } = require("../public/calc.js");
+const passing = { sampleDate: "2027-03-01", ecoli_CFUperG: 50, salmonella: "absent", metals_mgPerKgDM: { As: 2, Cd: 0.5, Cu: 80, Pb: 10, Hg: 0.1, Ni: 5, Se: 1, Zn: 300 } };
+const failing = { sampleDate: "2027-05-01", ecoli_CFUperG: 5000, salmonella: "absent", metals_mgPerKgDM: { Pb: 400 } };
+assert.strictEqual(evaluateScreen(passing, R).overall, "pass");
+assert.strictEqual(evaluateScreen({ sampleDate: "2027-01-01" }, R).overall, "untested");
+assert.strictEqual(evaluateScreen({ sampleDate: "2027-01-01", ecoli_CFUperG: 10 }, R).overall, "partial");
+const ev = evaluateScreen(failing, R);
+assert.strictEqual(ev.overall, "fail");
+assert.deepStrictEqual(ev.failed.map(i => i.name).sort(), ["E. coli", "Lead (Pb)"]);
+assert.strictEqual(latestScreen({ screens: [passing, failing] }).sampleDate, "2027-05-01");
+// calculator: latest failing screen stops application; passing screen does not
+assert(calculate(base, D, R, { screens: [passing, failing] }).stopped);
+assert(!calculate(base, D, R, { screens: [passing] }).stopped);
+assert(calculate(base, D, R, { screens: [] }).notes.some(n => n.includes("No safety test")));
+console.log("Safety tests passed");

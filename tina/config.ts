@@ -56,6 +56,48 @@ export default defineConfig({
         ],
       },
       {
+        name: "toxscreens", label: "PPF safety test results", path: "public/content", format: "json",
+        match: { include: "toxscreens" }, ui: single,
+        fields: [
+          { type: "string", name: "heading", label: "Section heading" },
+          { type: "string", name: "intro", label: "Intro text", ui: { component: "textarea" } },
+          {
+            type: "object", name: "screens", label: "Test results (add one per lab report)", list: true,
+            ui: { itemProps: (item: any) => ({ label: `${(item?.sampleDate || "").slice(0, 10)} ${item?.batchName || ""}`.trim() || "New result" }) },
+            fields: [
+              { type: "datetime", name: "sampleDate", label: "Date sample was taken", required: true },
+              { type: "datetime", name: "reportDate", label: "Date results came back" },
+              { type: "string", name: "batchName", label: "Digestate batch" },
+              { type: "string", name: "lab", label: "Lab name" },
+              { type: "string", name: "reportUrl", label: "Link to full lab report (optional)" },
+              num("ecoli_CFUperG", "E. coli (CFU per gram)", "Leave empty if not tested. Limit: 1,000 (PAS 110)."),
+              {
+                type: "string", name: "salmonella", label: "Salmonella (in 25 g)",
+                options: [
+                  { value: "notTested", label: "Not tested" },
+                  { value: "absent", label: "Not detected" },
+                  { value: "present", label: "Detected" },
+                ],
+              },
+              obj("metals_mgPerKgDM", "Metals (mg/kg dry matter, leave empty if not tested)",
+                ["As", "Cd", "Cu", "Pb", "Hg", "Ni", "Se", "Zn"].map((m) => num(m, m))),
+              {
+                type: "object", name: "otherTests", label: "Other contaminants (e.g. PFAS, microplastics)", list: true,
+                ui: { itemProps: (item: any) => ({ label: item?.name }) },
+                fields: [
+                  { type: "string", name: "name", label: "What was tested", required: true },
+                  num("value", "Result"),
+                  { type: "string", name: "unit", label: "Unit" },
+                  num("limit", "Safety limit (same unit, if one exists)"),
+                  { type: "string", name: "notes", label: "Notes" },
+                ],
+              },
+              { type: "string", name: "notes", label: "Plain-language notes for the community", ui: { component: "textarea" } },
+            ],
+          },
+        ],
+      },
+      {
         name: "rules", label: "Application rules (advanced)", path: "public/content", format: "json",
         match: { include: "rules" }, ui: single,
         fields: [
@@ -133,6 +175,10 @@ export default defineConfig({
             type: "string", name: "noApplyMonths", label: "Months with no application [Guess]", list: true,
             options: ["January","February","March","April","May","June","July","August","September","October","November","December"].map((m, i) => ({ value: String(i + 1), label: m })),
           },
+          obj("pathogenLimits", "Pathogen limits [Sourced: PAS 110]", [
+            num("ecoliMax_CFUperG", "Max E. coli (CFU/g)"),
+            { type: "boolean", name: "salmonellaMustBeAbsent", label: "Salmonella must be absent in 25 g" },
+          ]),
           obj("daysBeforeHarvest", "Days from last dose to harvest [Sourced: NOP, FSMA; tested values Guess]",
             [["untreated", "Untreated"], ["treatedUntested", "Treated, untested"], ["treatedTested", "Treated and tested"]].map(([n, l]) =>
               obj(n, l, [num("touchesSoil", "Edible part touches soil"), num("offSoil", "Edible part off the soil")]))),
