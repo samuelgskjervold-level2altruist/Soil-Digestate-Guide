@@ -702,6 +702,21 @@ content:
         type: string
       list: true
     list: true
+- name: staff
+  label: Staff upload page text
+  type: file
+  path: public/content/staff.json
+  format: json
+  fields:
+  - name: title
+    label: Page heading
+    type: string
+  - name: helpContact
+    label: Who to contact if something goes wrong
+    type: text
+  - name: successText
+    label: Message after publishing
+    type: text
 - name: kits
   label: Soil test kits
   type: file

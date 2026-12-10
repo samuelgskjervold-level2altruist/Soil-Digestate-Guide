@@ -91,3 +91,30 @@ ul.links li { margin-bottom:.5rem; }
 .provisional { background:#e8f0fb; border-left:4px solid #1f4d8a; padding:.5rem .7rem; border-radius:4px; margin:.4rem 0; }
 
 @media print { .site-header, form, .print, .sub, .site-footer, .kit-box, .safety-link, .banner { display:none; } #result { border:0; } }
+
+/* ---------- Staff upload page ---------- */
+body.staff main { max-width: 640px; }
+body.staff label.big, body.staff fieldset.big { display:block; font-size:1.15rem; font-weight:600; margin:1rem 0; border:0; padding:0; }
+body.staff label.big input, body.staff label.big textarea { display:block; width:100%; font-size:1.2rem; padding:.7rem; margin-top:.35rem; border:2px solid var(--border); border-radius:8px; box-sizing:border-box; }
+body.staff label.big small, body.staff .hint { font-weight:400; font-size:1rem; color:var(--muted); }
+body.staff label.radio, body.staff label.check { display:block; font-weight:400; font-size:1.1rem; margin:.4rem 0; }
+body.staff input[type=radio], body.staff input[type=checkbox] { transform:scale(1.4); margin-right:.6rem; }
+.big-button { display:block; width:100%; font-size:1.3rem; padding:1rem; margin:1.2rem 0 .6rem; border-radius:10px; }
+.big-button:disabled { opacity:.6; cursor:wait; }
+.drop { border:3px dashed var(--green); border-radius:14px; padding:2rem 1rem; text-align:center; font-size:1.2rem; cursor:pointer; background:var(--card); }
+.drop.over { background:#e6f3e8; }
+.drop.has-file { border-style:solid; background:#eef8ef; }
+.drop-icon { font-size:2.5rem; }
+.numbers { margin:1rem 0; padding:.8rem 1rem; border:2px solid var(--border); border-radius:10px; }
+.numbers summary { font-size:1.15rem; font-weight:600; cursor:pointer; }
+.metal-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:.6rem 1rem; }
+.metal-grid label { font-size:1rem; }
+.metal-grid input { display:block; width:100%; font-size:1.15rem; padding:.55rem; border:2px solid var(--border); border-radius:8px; box-sizing:border-box; }
+.error { color:#8c1d18; font-weight:700; font-size:1.1rem; }
+.confirm-list { font-size:1.15rem; line-height:1.7; }
+.pill.reportOnly { background:#e8f0fb; color:#1f4d8a; }
+.drop input[type=file] { display:none !important; }
+body.staff fieldset.big { background:transparent; }
+body.staff fieldset.big legend { color:var(--text); font-size:1.15rem; padding:0; }
+body.staff label.radio, body.staff label.check { display:flex; align-items:center; gap:.7rem; }
+body.staff label.radio input, body.staff label.check input { width:auto; margin:0 .2rem; }

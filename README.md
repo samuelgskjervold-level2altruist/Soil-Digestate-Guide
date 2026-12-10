@@ -21,6 +21,15 @@ A website with a home page (general information on digestate, podcast and papers
 
 There is no build step and no dependencies. Vercel serves the `public/` folder as-is.
 
+## Staff upload page (/staff.html)
+A password-protected page where staff drop a lab report PDF, check the date, optionally type the numbers, and press Publish. The serverless function `api/staff-upload.js` (no packages) saves the PDF to `public/reports/` and adds an entry to `public/content/toxscreens.json` by committing to GitHub; Vercel then redeploys in 1 to 2 minutes.
+
+It needs two Vercel environment variables (Project → Settings → Environment Variables), then a redeploy:
+- `STAFF_PASSWORD`: the shared staff password.
+- `GITHUB_TOKEN`: a GitHub fine-grained personal access token, **Expiration: No expiration**, Repository access: only this repository, Permissions: **Contents: Read and write**. Made by whoever owns the repository.
+
+Optional: `GITHUB_REPO` (owner/name; otherwise Vercel's linked repo is used) and `GITHUB_BRANCH` (default main). Until both required values exist the page says it is not switched on. Pages CMS stays available as a backup editor.
+
 ## Editing content
 **With forms (recommended):** go to https://app.pagescms.org, sign in with GitHub, open this repository, pick a form, change values and Save. Pages CMS commits the change to GitHub, and Vercel republishes in under a minute.
 

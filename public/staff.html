@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff: post a lab result</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="staff">
+  <main>
+    <h1 id="title">Post a digestate lab result</h1>
+    <p id="help" class="sub"></p>
+    <div id="notready" class="stop" hidden>This page has not been switched on yet. Please tell the site maintainer.</div>
+
+    <!-- Step 1: password -->
+    <form id="step-password" class="staff-step" novalidate>
+      <label class="big">Staff password
+        <input type="password" id="password" autocomplete="current-password" required>
+      </label>
+      <label class="check"><input type="checkbox" id="remember" checked> Remember on this computer</label>
+      <button type="submit" class="big-button">Continue</button>
+      <p class="error" id="password-error" role="alert"></p>
+    </form>
+
+    <!-- Step 2: the report -->
+    <form id="step-report" class="staff-step" novalidate hidden>
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose the lab report PDF">
+        <div class="drop-icon">📄</div>
+        <div id="drop-text"><strong>Drag the lab report PDF here</strong><br>or click to choose it</div>
+        <input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <label class="big">Date the sample was taken
+        <input type="date" id="sampleDate" required>
+        <small>Today's date is filled in. Change it if the sample was taken on another day.</small>
+      </label>
+      <label class="big">Batch name or number (optional)
+        <input type="text" id="batchName" maxlength="80">
+      </label>
+      <label class="big">Lab name (optional)
+        <input type="text" id="lab" maxlength="80">
+      </label>
+
+      <details id="numbers" class="numbers">
+        <summary>Add the numbers from the report (recommended)</summary>
+        <p class="hint">Copy each number from the PDF. If the report says "&lt;10" or "less than 10", type 10. Leave a box empty if it isn't on the report. Use dry-weight ("dry basis") numbers for metals.</p>
+        <label class="big">E. coli (CFU per gram)
+          <input type="text" inputmode="decimal" id="ecoli">
+        </label>
+        <fieldset class="big"><legend>Salmonella</legend>
+          <label class="radio"><input type="radio" name="salmonella" value="absent"> Not detected</label>
+          <label class="radio"><input type="radio" name="salmonella" value="present"> Detected</label>
+          <label class="radio"><input type="radio" name="salmonella" value="notTested" checked> Not on the report</label>
+        </fieldset>
+        <p class="hint"><strong>Metals</strong> (mg/kg dry weight)</p>
+        <div class="metal-grid" id="metals"></div>
+      </details>
+
+      <label class="big">Note for the community (optional)
+        <textarea id="notes" rows="2" maxlength="600" placeholder="e.g. All results were below safety limits."></textarea>
+      </label>
+
+      <button type="submit" class="big-button">Check and publish</button>
+      <p class="error" id="report-error" role="alert"></p>
+    </form>
+
+    <!-- Step 3: confirm -->
+    <section id="step-confirm" class="staff-step" hidden>
+      <h2>Is this right?</h2>
+      <div id="summary"></div>
+      <button type="button" id="publish" class="big-button">Yes, publish it</button>
+      <button type="button" id="back" class="button secondary">Go back and change something</button>
+      <p class="error" id="publish-error" role="alert"></p>
+    </section>
+
+    <!-- Step 4: done -->
+    <section id="step-done" class="staff-step" hidden>
+      <h2>✅ Published</h2>
+      <p id="success"></p>
+      <p><a class="button" href="index.html#safety" target="_blank">Open the public site</a></p>
+      <button type="button" id="another" class="button secondary">Post another result</button>
+    </section>
+  </main>
+  <script src="calc.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>

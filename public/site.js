@@ -27,15 +27,17 @@ window.Site = (function () {
     if (el && P.footer) el.querySelector(".footer-text").textContent = P.footer;
   }
 
-  const LABEL = { pass: "Within safe limits", fail: "Above a safe limit", partial: "Within limits so far (some tests not done)", untested: "Not tested yet", noLimit: "No set limit" };
+  const LABEL = { reportOnly: "Lab report posted: open the PDF to see the results", pass: "Within safe limits", fail: "Above a safe limit", partial: "Within limits so far (some tests not done)", untested: "Not tested yet", noLimit: "No set limit" };
   function renderSafety(el, T, R) {
     const screens = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")));
     const head = `<h2>${esc(T.heading || "Digestate safety test results")}</h2>${T.intro ? `<p>${esc(T.intro)}</p>` : ""}`;
     if (!screens.length) { el.innerHTML = head + `<div class="pill untested">No test results have been posted yet.</div>`; return; }
     const latest = screens[0];
     const ev = DigestateCalc.evaluateScreen(latest, R);
+    // A posted lab report with no numbers typed in: show it as "report posted", not "not tested".
+    if (ev.overall === "untested" && latest.reportUrl) ev.overall = "reportOnly";
     const rows = ev.items.map(i => `<tr class="${i.status}"><td>${esc(i.name)}</td><td>${i.value === null ? "—" : esc(i.value) + " " + esc(i.unit)}</td><td>${i.limit === null ? "—" : esc(i.limit) + (typeof i.limit === "number" ? " " + esc(i.unit) : "")}</td><td>${LABEL[i.status]}</td></tr>`).join("");
-    const history = screens.map(s => { const e = DigestateCalc.evaluateScreen(s, R); return `<tr class="${e.overall}"><td>${fmtDate(s.sampleDate)}</td><td>${esc(s.batchName)}</td><td>${esc(s.lab)}</td><td>${LABEL[e.overall]}</td><td>${s.reportUrl ? `<a href="${esc(s.reportUrl)}" target="_blank" rel="noopener">Report</a>` : ""}</td></tr>`; }).join("");
+    const history = screens.map(s => { const e = DigestateCalc.evaluateScreen(s, R); if (e.overall === "untested" && s.reportUrl) e.overall = "reportOnly"; return `<tr class="${e.overall}"><td>${fmtDate(s.sampleDate)}</td><td>${esc(s.batchName)}</td><td>${esc(s.lab)}</td><td>${LABEL[e.overall]}</td><td>${s.reportUrl ? `<a href="${esc(s.reportUrl)}" target="_blank" rel="noopener">Report</a>` : ""}</td></tr>`; }).join("");
     el.innerHTML = head + `
       <div class="pill ${ev.overall}">${LABEL[ev.overall]}</div>
       <p><strong>Latest sample:</strong> ${fmtDate(latest.sampleDate)}${latest.batchName ? " · " + esc(latest.batchName) : ""}${latest.lab ? " · tested by " + esc(latest.lab) : ""}${latest.reportUrl ? ` · <a href="${esc(latest.reportUrl)}" target="_blank" rel="noopener">full lab report</a>` : ""}</p>
