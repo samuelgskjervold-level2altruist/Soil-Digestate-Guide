@@ -1,32 +1,31 @@
 # Soil Test to Digestate Guide (draft v0.2)
 
-A website where community gardeners enter a bed's soil test results and get plain-language instructions for applying DVSA food-waste digestate. Content is edited through TinaCMS at `/admin`; the site is published by Vercel.
+A website where community gardeners enter a bed's soil test results and get plain-language instructions for applying DVSA food-waste digestate. Content lives in plain JSON files edited with Pages CMS (or GitHub's editor); the site is published by Vercel.
 
 **Status: draft.** Rules come from the research doc "Digestate application rules, thresholds and formulas" and are tagged Sourced, Derived or Guess. The digestate values are placeholders (modelled on a typical UK food-waste digestate) until DVSA lab results arrive.
 
 ## Where things are
-| What | File | Edit in TinaCMS as |
+| What | File | Pages CMS form |
 |---|---|---|
-| Page title, intro, banner, footer | `public/content/page.json` | Page text |
+| PPF safety (tox screen) results | `public/content/toxscreens.json` | PPF safety test results |
 | Digestate lab analysis | `public/content/digestate.json` | Digestate lab values |
+| Page title, intro, banner, footer | `public/content/page.json` | Page text |
 | Every rate and threshold | `public/content/rules.json` | Application rules (advanced) |
 | Calculation | `public/calc.js` | (code) |
 | Page wiring | `public/index.html`, `public/app.js`, `public/style.css` | (code) |
-| TinaCMS form definitions | `tina/config.ts` | (code) |
+| Form definitions | `.pages.yml` | (config) |
+
+There is no build step and no dependencies. Vercel serves the `public/` folder as-is.
 
 ## Editing content
-1. Go to `https://<your-site>/admin`, sign in with TinaCloud.
-2. Pick a form, change values, Save. Tina commits the change to GitHub, and Vercel republishes in about a minute.
+**With forms (recommended):** go to https://app.pagescms.org, sign in with GitHub, open this repository, pick a form, change values and Save. Pages CMS commits the change to GitHub, and Vercel republishes in under a minute.
 
-## One-time setup
-1. **TinaCloud:** sign in at https://app.tina.io with GitHub, create a project from this repo, and add the site URL. Copy the Client ID and a read-only Token.
-2. **Vercel:** import this repo. Vercel reads `vercel.json` (build `npm run build`, output `public`). Add `NEXT_PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` under Settings > Environment Variables, then deploy.
+**Without any tool:** open the JSON file on GitHub, click the pencil icon, edit, and commit. Keep the quotes, commas and brackets intact.
 
-## Local development
+## Local preview and tests
 ```
-npm install
-npm run dev        # site + local editor at http://localhost:3000, editor at /admin
-npm test           # calculation tests
+npx serve public     # preview at http://localhost:3000
+node test/calc.test.js
 ```
 
 ## How the calculation works

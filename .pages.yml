@@ -1,0 +1,583 @@
+# Pages CMS (https://pagescms.org) form definitions for this site.
+# Sign in at https://app.pagescms.org with GitHub and open this repo.
+# Every form edits one JSON file in public/content/. Saving commits to GitHub and Vercel republishes.
+
+content:
+- name: toxscreens
+  label: PPF safety test results
+  type: file
+  path: public/content/toxscreens.json
+  format: json
+  fields:
+  - name: heading
+    label: Section heading
+    type: string
+  - name: intro
+    label: Intro text
+    type: text
+  - name: screens
+    label: Test results (add one per lab report)
+    type: object
+    fields:
+    - name: sampleDate
+      label: Date sample was taken
+      type: date
+      required: true
+      options:
+        format: yyyy-MM-dd
+    - name: reportDate
+      label: Date results came back
+      type: date
+      options:
+        format: yyyy-MM-dd
+      default: ''
+    - name: batchName
+      label: Digestate batch
+      type: string
+    - name: lab
+      label: Lab name
+      type: string
+    - name: reportUrl
+      label: Link to full lab report (optional)
+      type: string
+    - name: ecoli_CFUperG
+      label: E. coli (CFU per gram)
+      type: number
+      description: 'Leave empty if not tested. Limit: 1,000 (PAS 110).'
+    - name: salmonella
+      label: Salmonella (in 25 g)
+      type: select
+      options:
+        values:
+        - value: notTested
+          label: Not tested
+        - value: absent
+          label: Not detected
+        - value: present
+          label: Detected
+    - name: metals_mgPerKgDM
+      label: Metals (mg/kg dry matter, leave empty if not tested)
+      type: object
+      fields:
+      - name: As
+        label: Arsenic (As)
+        type: number
+      - name: Cd
+        label: Cadmium (Cd)
+        type: number
+      - name: Cu
+        label: Copper (Cu)
+        type: number
+      - name: Pb
+        label: Lead (Pb)
+        type: number
+      - name: Hg
+        label: Mercury (Hg)
+        type: number
+      - name: Ni
+        label: Nickel (Ni)
+        type: number
+      - name: Se
+        label: Selenium (Se)
+        type: number
+      - name: Zn
+        label: Zinc (Zn)
+        type: number
+    - name: otherTests
+      label: Other contaminants (e.g. PFAS, microplastics)
+      type: object
+      fields:
+      - name: name
+        label: What was tested
+        type: string
+        required: true
+      - name: value
+        label: Result
+        type: number
+      - name: unit
+        label: Unit
+        type: string
+      - name: limit
+        label: Safety limit (same unit, if one exists)
+        type: number
+      - name: notes
+        label: Notes
+        type: string
+      list: true
+    - name: notes
+      label: Plain-language notes for the community
+      type: text
+    list: true
+- name: digestate
+  label: Digestate lab values
+  type: file
+  path: public/content/digestate.json
+  format: json
+  fields:
+  - name: batchName
+    label: Batch name
+    type: string
+    required: true
+  - name: sampleDate
+    label: Sample date
+    type: date
+    options:
+      format: yyyy-MM-dd
+    default: ''
+  - name: isPlaceholder
+    label: These are placeholder values, not real lab data
+    type: boolean
+    description: Untick once real DVSA lab results are entered. While ticked, the site warns users.
+  - name: dryMatter_pct
+    label: Dry matter (%)
+    type: number
+    description: Under 5 = liquid; over 10 = fibre (calculator stops).
+  - name: totalN_gPerL
+    label: Total N (g/L)
+    type: number
+  - name: ammoniumN_gPerL
+    label: Ammonium-N, NH4-N (g/L)
+    type: number
+    description: 'Leave empty if not reported: 70% of total N is assumed.'
+  - name: P2O5_gPerL
+    label: Phosphate, P2O5 (g/L)
+    type: number
+    description: Fill this OR elemental P below.
+  - name: P_gPerL
+    label: Phosphorus as P (g/L)
+    type: number
+  - name: K2O_gPerL
+    label: Potash, K2O (g/L)
+    type: number
+    description: Fill this OR elemental K below.
+  - name: K_gPerL
+    label: Potassium as K (g/L)
+    type: number
+  - name: pH
+    label: pH
+    type: number
+  - name: ec_dS_per_m
+    label: Salts, EC (dS/m = mS/cm)
+    type: number
+  - name: chloride_mgPerL
+    label: Chloride (mg/L)
+    type: number
+  - name: pathogenClass
+    label: Pathogen status
+    type: select
+    options:
+      values:
+      - value: untreated
+        label: Untreated (mesophilic only, no pasteurisation)
+      - value: treatedUntested
+        label: Heat-treated, no current pathogen test
+      - value: treatedTested
+        label: Heat-treated AND passed E. coli and Salmonella test
+  - name: metals_mgPerKgDM
+    label: Metals (mg/kg dry matter). Used only if no safety test results are posted.
+    type: object
+    fields:
+    - name: As
+      label: Arsenic (As)
+      type: number
+    - name: Cd
+      label: Cadmium (Cd)
+      type: number
+    - name: Cu
+      label: Copper (Cu)
+      type: number
+    - name: Pb
+      label: Lead (Pb)
+      type: number
+    - name: Hg
+      label: Mercury (Hg)
+      type: number
+    - name: Ni
+      label: Nickel (Ni)
+      type: number
+    - name: Se
+      label: Selenium (Se)
+      type: number
+    - name: Zn
+      label: Zinc (Zn)
+      type: number
+  - name: notes
+    label: Notes
+    type: text
+- name: page
+  label: Page text
+  type: file
+  path: public/content/page.json
+  format: json
+  fields:
+  - name: title
+    label: Page title
+    type: string
+    required: true
+  - name: intro
+    label: Intro sentence
+    type: text
+  - name: banner
+    label: Yellow warning banner
+    type: text
+  - name: footer
+    label: Footer text
+    type: text
+- name: rules
+  label: Application rules (advanced)
+  type: file
+  path: public/content/rules.json
+  format: json
+  fields:
+  - name: version
+    label: Rules version
+    type: string
+    description: Change this whenever you edit rules, so printed plans show which rules were used.
+  - name: crops
+    label: Crops
+    type: object
+    fields:
+    - name: key
+      label: Short id (no spaces)
+      type: string
+      required: true
+    - name: label
+      label: Name shown to users
+      type: string
+      required: true
+    - name: group
+      label: Nitrogen group (OSU EM 9235)
+      type: select
+      options:
+        values:
+        - value: light
+          label: Light
+        - value: medium
+          label: Medium
+        - value: heavy
+          label: Heavy
+    - name: saltECe
+      label: Salt threshold, soil ECe (dS/m)
+      type: number
+      description: FAO 61 Table A1.1
+    - name: touchesSoil
+      label: Edible part touches soil
+      type: boolean
+    - name: saltSensitive
+      label: Salt-sensitive (dilute more)
+      type: boolean
+    list: true
+  - name: cropNeed_lbN_per100sqft
+    label: 'Crop N need (lb PAN per 100 sq ft) [Sourced: OSU EM 9235]'
+    type: object
+    fields:
+    - name: newBed
+      label: New / transition beds
+      type: object
+      fields:
+      - name: light
+        label: light
+        type: number
+      - name: medium
+        label: medium
+        type: number
+      - name: heavy
+        label: heavy
+        type: number
+    - name: establishedBed
+      label: Established beds
+      type: object
+      fields:
+      - name: light
+        label: light
+        type: number
+      - name: medium
+        label: medium
+        type: number
+      - name: heavy
+        label: heavy
+        type: number
+  - name: applicationMethods
+    label: 'Application methods [Sourced: OSU EM 8954]'
+    type: object
+    fields:
+    - name: key
+      label: Short id
+      type: string
+      required: true
+    - name: label
+      label: Description shown to users
+      type: string
+    - name: R
+      label: Share of ammonium kept (0–1)
+      type: number
+    list: true
+  - name: organicNAvailability
+    label: 'Organic N released this season [Sourced: EM 8954]'
+    type: object
+    fields:
+    - name: under5pctDM
+      label: Under 5% dry matter
+      type: number
+    - name: from5to10pctDM
+      label: 5–10% dry matter
+      type: number
+  - name: fibreDryMatterAbove_pct
+    label: Treat as fibre above this dry matter (%)
+    type: number
+  - name: defaultAmmoniumShare
+    label: Assumed NH4 share when not reported (0–1) [Guess]
+    type: number
+  - name: nitrateCredit_lbN_per100sqft_perPpm
+    label: 'Nitrate credit per ppm (lb N/100 sq ft) [Derived: EC 1478]'
+    type: object
+    fields:
+    - name: depth6in
+      label: 6-inch sample
+      type: number
+    - name: depth12in
+      label: 12-inch sample
+      type: number
+  - name: co2Burst_CtoN
+    label: 'CO2-burst: soil C:N assumed [Guess, Solvita]'
+    type: number
+  - name: co2Burst_ppmToLbAcre
+    label: 'CO2-burst: ppm to lb/acre factor'
+    type: number
+  - name: co2Burst_minUsable_ppm
+    label: 'CO2-burst: ignore readings below (ppm)'
+    type: number
+  - name: omCredit_lbN_per100sqft_perPctOM
+    label: Organic matter N credit per 1% OM [Guess]
+    type: number
+  - name: maxPAN_perApplication_lb_per100sqft
+    label: Max PAN per dose (lb/100 sq ft) [Guess]
+    type: number
+  - name: maxVolume_perApplication_gal_per100sqft
+    label: 'Max volume per dose (gal/100 sq ft) [Sourced: SRUC]'
+    type: number
+  - name: maxAnnualTotalN_lb_per100sqft
+    label: 'Max total N per 12 months (lb/100 sq ft) [Sourced: UK NVZ]'
+    type: number
+  - name: daysBetweenApplications
+    label: 'Days between doses [Sourced: SRUC]'
+    type: number
+  - name: soilP_ppm
+    label: 'Soil P bands, Bray P1 ppm [Sourced: EC 1478]'
+    type: object
+    fields:
+    - name: low
+      label: Low below
+      type: number
+    - name: high
+      label: High above
+      type: number
+    - name: excessive
+      label: Excessive above
+      type: number
+    - name: stop
+      label: Stop above [Guess]
+      type: number
+  - name: maxP2O5_lb_per100sqft
+    label: P2O5 cap (lb/100 sq ft) [Derived/Guess]
+    type: object
+    fields:
+    - name: high
+      label: When soil P is high
+      type: number
+    - name: excessive
+      label: When soil P is excessive
+      type: number
+  - name: soilK_ppm
+    label: 'Soil K bands, ppm [Sourced: EC 1478]'
+    type: object
+    fields:
+    - name: low
+      label: Low below
+      type: number
+    - name: high
+      label: High above
+      type: number
+    - name: excessive
+      label: Excessive above
+      type: number
+  - name: pH
+    label: 'pH bands [Sourced: EC 1478, EC 1503]'
+    type: object
+    fields:
+    - name: limeBelow
+      label: Advise lime below
+      type: number
+    - name: min
+      label: Target min
+      type: number
+    - name: max
+      label: Target max
+      type: number
+    - name: incorporateAbove
+      label: Require incorporation above
+      type: number
+  - name: soilECe_general
+    label: 'Soil salt bands, dS/m [Sourced: EC 1478]'
+    type: object
+    fields:
+    - name: marginal
+      label: Marginal at
+      type: number
+    - name: unsuitable
+      label: Unsuitable at
+      type: number
+  - name: targetDilutedEC
+    label: Diluted digestate EC target, dS/m [Guess]
+    type: object
+    fields:
+    - name: normal
+      label: Most crops
+      type: number
+    - name: sensitive
+      label: Salt-sensitive crops
+      type: number
+  - name: minDilutionParts
+    label: Minimum parts water per part digestate
+    type: number
+  - name: chlorideWarn_mgPerL
+    label: Warn when digestate chloride above (mg/L) [Guess]
+    type: number
+  - name: microbialBiomass_ugC_per_g
+    label: 'Microbial biomass classes, µg C/g [Sourced: microBIOMETER]'
+    type: object
+    fields:
+    - name: low
+      label: Low below
+      type: number
+    - name: good
+      label: Good from
+      type: number
+    - name: excellent
+      label: Excellent from
+      type: number
+  - name: lowOM_pct
+    label: Suggest compost when OM below (%) [Guess]
+    type: number
+  - name: soilArsenic_ppm
+    label: 'Soil arsenic, ppm [Sourced: WA Ecology]'
+    type: object
+    fields:
+    - name: advise
+      label: Advise raised beds above
+      type: number
+    - name: stop
+      label: Stop above
+      type: number
+  - name: soilLead_ppm
+    label: 'Soil lead, ppm [Sourced: WA Ecology]'
+    type: object
+    fields:
+    - name: advise
+      label: Advise raised beds above
+      type: number
+    - name: stop
+      label: Stop above
+      type: number
+  - name: digestateMetalLimits_mgPerKgDM
+    label: 'Digestate metal limits, mg/kg DM [Sourced: EPA 503 EQ]'
+    type: object
+    fields:
+    - name: As
+      label: Arsenic (As)
+      type: number
+    - name: Cd
+      label: Cadmium (Cd)
+      type: number
+    - name: Cu
+      label: Copper (Cu)
+      type: number
+    - name: Pb
+      label: Lead (Pb)
+      type: number
+    - name: Hg
+      label: Mercury (Hg)
+      type: number
+    - name: Ni
+      label: Nickel (Ni)
+      type: number
+    - name: Se
+      label: Selenium (Se)
+      type: number
+    - name: Zn
+      label: Zinc (Zn)
+      type: number
+  - name: noApplyMonths
+    label: Months with no application [Guess]
+    type: select
+    options:
+      multiple: true
+      values:
+      - value: '1'
+        label: January
+      - value: '2'
+        label: February
+      - value: '3'
+        label: March
+      - value: '4'
+        label: April
+      - value: '5'
+        label: May
+      - value: '6'
+        label: June
+      - value: '7'
+        label: July
+      - value: '8'
+        label: August
+      - value: '9'
+        label: September
+      - value: '10'
+        label: October
+      - value: '11'
+        label: November
+      - value: '12'
+        label: December
+  - name: pathogenLimits
+    label: 'Pathogen limits [Sourced: PAS 110]'
+    type: object
+    fields:
+    - name: ecoliMax_CFUperG
+      label: Max E. coli (CFU/g)
+      type: number
+    - name: salmonellaMustBeAbsent
+      label: Salmonella must be absent in 25 g
+      type: boolean
+  - name: daysBeforeHarvest
+    label: 'Days from last dose to harvest [Sourced: NOP, FSMA; tested values Guess]'
+    type: object
+    fields:
+    - name: untreated
+      label: Untreated
+      type: object
+      fields:
+      - name: touchesSoil
+        label: Edible part touches soil
+        type: number
+      - name: offSoil
+        label: Edible part off the soil
+        type: number
+    - name: treatedUntested
+      label: Treated, untested
+      type: object
+      fields:
+      - name: touchesSoil
+        label: Edible part touches soil
+        type: number
+      - name: offSoil
+        label: Edible part off the soil
+        type: number
+    - name: treatedTested
+      label: Treated and tested
+      type: object
+      fields:
+      - name: touchesSoil
+        label: Edible part touches soil
+        type: number
+      - name: offSoil
+        label: Edible part off the soil
+        type: number
