@@ -129,7 +129,10 @@ export default defineConfig({
           obj("soilLead_ppm", "Soil lead, ppm [Sourced: WA Ecology]", [num("advise", "Advise raised beds above"), num("stop", "Stop above")]),
           obj("digestateMetalLimits_mgPerKgDM", "Digestate metal limits, mg/kg DM [Sourced: EPA 503 EQ]",
             ["As", "Cd", "Cu", "Pb", "Hg", "Ni", "Se", "Zn"].map((m) => num(m, m))),
-          { type: "number", name: "noApplyMonths", label: "Months with no application (1 = Jan) [Guess]", list: true },
+          {
+            type: "string", name: "noApplyMonths", label: "Months with no application [Guess]", list: true,
+            options: ["January","February","March","April","May","June","July","August","September","October","November","December"].map((m, i) => ({ value: String(i + 1), label: m })),
+          },
           obj("daysBeforeHarvest", "Days from last dose to harvest [Sourced: NOP, FSMA; tested values Guess]",
             [["untreated", "Untreated"], ["treatedUntested", "Treated, untested"], ["treatedTested", "Treated and tested"]].map(([n, l]) =>
               obj(n, l, [num("touchesSoil", "Edible part touches soil"), num("offSoil", "Edible part off the soil")]))),

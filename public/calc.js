@@ -34,7 +34,7 @@
     if (untestedMetals.length) notes.push("This digestate batch has no result for: " + untestedMetals.join(", ") + ". Test metals before wide use.");
 
     // ---------- 2. Season gate ----------
-    if (has(soil.month) && R.noApplyMonths.includes(Number(soil.month)))
+    if (has(soil.month) && R.noApplyMonths.map(Number).includes(Number(soil.month)))
       stops.push(`${MONTHS[soil.month - 1]} is in the wet season (October to February). Winter rain washes nitrogen out before plants can use it. Wait until March.`);
 
     // ---------- 3. Salt gate ----------

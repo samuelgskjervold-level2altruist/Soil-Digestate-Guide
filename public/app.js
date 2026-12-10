@@ -20,7 +20,7 @@
   R.crops.forEach((c, i) => addOpt(document.getElementById("crop"), c.key, c.label, c.key === "tomato"));
   R.applicationMethods.forEach((m, i) => addOpt(document.getElementById("method"), m.key, m.label, i === 0));
   const thisMonth = new Date().getMonth() + 1;
-  DigestateCalc.MONTHS.forEach((m, i) => addOpt(document.getElementById("month"), i + 1, m, i + 1 === (R.noApplyMonths.includes(thisMonth) ? 4 : thisMonth)));
+  DigestateCalc.MONTHS.forEach((m, i) => addOpt(document.getElementById("month"), i + 1, m, i + 1 === (R.noApplyMonths.map(Number).includes(thisMonth) ? 4 : thisMonth)));
 
   const classLabel = { untreated: "Not heat-treated", treatedUntested: "Heat-treated, not pathogen-tested", treatedTested: "Heat-treated and pathogen-tested" };
   const show = v => (v === null || v === undefined ? "not tested" : v);
