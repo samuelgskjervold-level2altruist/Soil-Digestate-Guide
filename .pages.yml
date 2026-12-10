@@ -266,6 +266,9 @@ content:
     - name: saltSensitive
       label: Salt-sensitive (dilute more)
       type: boolean
+    - name: isFood
+      label: Food crop (untick for lawn or flowers)
+      type: boolean
     list: true
   - name: cropNeed_lbN_per100sqft
     label: 'Crop N need (lb PAN per 100 sq ft) [Sourced: OSU EM 9235]'
@@ -581,3 +584,283 @@ content:
       - name: offSoil
         label: Edible part off the soil
         type: number
+  - name: kitBands
+    label: 'Same-day kit color bands: value used for each band (cautious edge) [Guess]'
+    type: object
+    fields:
+    - name: P_ppm
+      label: Phosphorus (ppm)
+      type: object
+      fields:
+      - name: low
+        label: Low
+        type: number
+      - name: medium
+        label: Medium
+        type: number
+      - name: high
+        label: High
+        type: number
+    - name: K_ppm
+      label: Potassium (ppm)
+      type: object
+      fields:
+      - name: low
+        label: Low
+        type: number
+      - name: medium
+        label: Medium
+        type: number
+      - name: high
+        label: High
+        type: number
+    - name: OM_pct
+      label: Organic matter (%)
+      type: object
+      fields:
+      - name: low
+        label: Low
+        type: number
+      - name: medium
+        label: Medium
+        type: number
+      - name: high
+        label: High
+        type: number
+  - name: unknownSaltsRateFactor
+    label: Rate multiplier when soil salts are unknown (0–1) [Guess]
+    type: number
+- name: home
+  label: Home page
+  type: file
+  path: public/content/home.json
+  format: json
+  fields:
+  - name: siteName
+    label: Site name (top left)
+    type: string
+  - name: logoUrl
+    label: Logo image link (optional)
+    type: string
+    description: Upload the logo to public/images/ and put e.g. images/logo.png here.
+  - name: heroTitle
+    label: Big headline
+    type: string
+  - name: heroText
+    label: Text under the headline
+    type: text
+  - name: kitsButton
+    label: Kits button text
+    type: string
+  - name: calculatorButton
+    label: Calculator button text
+    type: string
+  - name: infoHeading
+    label: General information heading
+    type: string
+  - name: infoSections
+    label: General information sections
+    type: object
+    fields:
+    - name: heading
+      label: Section heading
+      type: string
+    - name: links
+      label: Links
+      type: object
+      fields:
+      - name: title
+        label: Title
+        type: string
+      - name: description
+        label: Short description
+        type: text
+      - name: url
+        label: Link (leave empty to show 'coming soon')
+        type: string
+      list: true
+    list: true
+- name: kits
+  label: Soil test kits
+  type: file
+  path: public/content/kits.json
+  format: json
+  fields:
+  - name: heading
+    label: Page heading
+    type: string
+  - name: intro
+    label: Intro text
+    type: text
+  - name: kits
+    label: Kits
+    type: object
+    fields:
+    - name: slug
+      label: Short id used in links and QR codes (no spaces)
+      type: string
+      required: true
+    - name: name
+      label: Kit name
+      type: string
+      required: true
+    - name: tagline
+      label: One-line summary
+      type: string
+    - name: position
+      label: Where it shows on the page
+      type: select
+      options:
+        values:
+        - value: top
+          label: Top (full width)
+        - value: middle
+          label: Middle (side by side)
+        - value: bottom
+          label: Bottom (full width)
+    - name: who
+      label: Who it's for
+      type: string
+    - name: price
+      label: Price
+      type: string
+    - name: turnaround
+      label: Turnaround
+      type: string
+    - name: home
+      label: Tested at home
+      type: string
+      list: true
+    - name: hub
+      label: Tested at a community hub
+      type: string
+      list: true
+    - name: lab
+      label: Tested by a lab
+      type: string
+      list: true
+    - name: note
+      label: Note (shown highlighted)
+      type: text
+    - name: buttonText
+      label: Button text
+      type: string
+    - name: cropKeys
+      label: Limit crops to these short ids (empty = all food crops)
+      type: string
+      list: true
+    - name: fields
+      label: Calculator inputs for this kit
+      type: object
+      fields:
+      - name: pH
+        label: pH
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: nitrate
+        label: Nitrate
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: P
+        label: Phosphorus
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: K
+        label: Potassium
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: OM
+        label: Organic matter
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: lead
+        label: Lead
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: arsenic
+        label: Arsenic
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: salts
+        label: Salts (EC)
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: co2
+        label: Soil respiration (CO2 burst)
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+      - name: microbial
+        label: Microbial biomass
+        type: select
+        options:
+          values:
+          - value: number
+            label: Number from a test
+          - value: band
+            label: Color band (Low/Medium/High)
+          - value: hidden
+            label: Not in this kit
+    list: true

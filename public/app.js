@@ -1,60 +1,70 @@
-/* Page wiring: fills the form, reads inputs, shows instructions. */
+/* Calculator page: kit-aware form, reads inputs, shows instructions. */
 (async function () {
-  const load = f => fetch("content/" + f, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-  let R, D, P, T;
-  try { [R, D, P, T] = await Promise.all([load("rules.json"), load("digestate.json"), load("page.json"), load("toxscreens.json")]); }
-  catch (e) {
-    document.getElementById("result").hidden = false;
-    document.getElementById("result").innerHTML = '<p class="warn">Could not load the site settings. If you opened index.html straight from your computer, run a local server instead (see README).</p>';
-    return;
+  const { esc } = Site;
+  const [H, P, R, D, T, K] = await Site.loadAll(["home.json", "page.json", "rules.json", "digestate.json", "toxscreens.json", "kits.json"]);
+  Site.header("calculator.html", H);
+  Site.footer(P);
+  for (const [id, key] of [["page-title", "title"], ["page-intro", "intro"], ["page-banner", "banner"]]) {
+    const el = document.getElementById(id);
+    if (P[key]) el.textContent = P[key]; else if (id === "page-banner") el.hidden = true;
   }
-  for (const [id, key] of [["page-title", "title"], ["page-intro", "intro"], ["page-banner", "banner"], ["page-footer", "footer"]])
-    if (P[key]) document.getElementById(id).textContent = P[key];
   if (P.title) document.title = P.title;
+  document.getElementById("rules-version").textContent = R.version;
 
-
-  function fmtDate(d) {
-    if (!d) return "date not given";
-    const x = new Date(d);
-    return isNaN(x) ? String(d) : x.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-  }
-  function renderSafety() {
-    const el = document.getElementById("safety");
-    const screens = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")));
-    const head = `<h2>${esc(T.heading || "Digestate safety test results")}</h2>${T.intro ? `<p>${esc(T.intro)}</p>` : ""}`;
-    if (!screens.length) {
-      el.innerHTML = head + `<div class="pill untested">No test results have been posted yet.</div>`;
-      return;
-    }
-    const label = { pass: "Within safe limits", fail: "Above a safe limit", partial: "Within limits so far (some tests not done)", untested: "Not tested yet", noLimit: "No set limit" };
-    const latest = screens[0];
-    const ev = DigestateCalc.evaluateScreen(latest, R);
-    const rows = ev.items.map(i => `<tr class="${i.status}"><td>${esc(i.name)}</td><td>${i.value === null ? "—" : esc(i.value) + " " + esc(i.unit)}</td><td>${i.limit === null ? "—" : esc(i.limit) + (typeof i.limit === "number" ? " " + esc(i.unit) : "")}</td><td>${label[i.status]}</td></tr>`).join("");
-    const history = screens.map(s => { const e = DigestateCalc.evaluateScreen(s, R); return `<tr class="${e.overall}"><td>${fmtDate(s.sampleDate)}</td><td>${esc(s.batchName || "")}</td><td>${esc(s.lab || "")}</td><td>${label[e.overall]}</td><td>${s.reportUrl ? `<a href="${esc(s.reportUrl)}" target="_blank" rel="noopener">Report</a>` : ""}</td></tr>`; }).join("");
-    el.innerHTML = head + `
-      <div class="pill ${ev.overall}">${label[ev.overall]}</div>
-      <p><strong>Latest sample:</strong> ${fmtDate(latest.sampleDate)}${latest.batchName ? " · " + esc(latest.batchName) : ""}${latest.lab ? " · tested by " + esc(latest.lab) : ""}${latest.reportUrl ? ` · <a href="${esc(latest.reportUrl)}" target="_blank" rel="noopener">full lab report</a>` : ""}</p>
-      ${ev.failed.length ? `<div class="stop">✋ Above the safe limit: ${ev.failed.map(i => esc(i.name)).join(", ")}. Do not use this batch.</div>` : ""}
-      ${latest.notes ? `<p>${esc(latest.notes)}</p>` : ""}
-      <details><summary>See every result from this test</summary>
-        <table class="tox"><tr><th>Test</th><th>Result</th><th>Safe limit</th><th></th></tr>${rows}</table>
-        <p><small>Metal limits: US EPA "exceptional quality" levels for land-applied material (40 CFR 503). Bacteria limits: UK PAS 110 digestate standard.</small></p>
-      </details>
-      ${screens.length > 1 ? `<details><summary>All past tests (${screens.length})</summary><table class="tox"><tr><th>Sampled</th><th>Batch</th><th>Lab</th><th>Result</th><th></th></tr>${history}</table></details>` : ""}`;
-  }
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
-  document.getElementById("rules-version").textContent = R.version;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const addOpt = (sel, value, text, selected) => { const o = document.createElement("option"); o.value = value; o.textContent = text; o.selected = !!selected; sel.appendChild(o); };
 
-  R.crops.forEach((c, i) => addOpt(document.getElementById("crop"), c.key, c.label, c.key === "tomato"));
+  // ---- Kit selection (?kit=slug) ----
+  const slug = new URLSearchParams(location.search).get("kit");
+  const kit = (K.kits || []).find(k => k.slug === slug) || null;
+  const fieldModes = kit ? (kit.fields || {}) : {};
+  document.getElementById("kit-box").innerHTML = kit
+    ? `<strong>${esc(kit.name)}</strong> · <a href="kits.html">change kit</a>${kit.note ? `<br><small>${esc(kit.note)}</small>` : ""}`
+    : `Using lab results. Have a kit instead? <a href="kits.html">Choose your kit</a> to see only the boxes it fills in.`;
+
+  // Show/hide fields and pick number vs band for each one
+  document.querySelectorAll(".field").forEach(div => {
+    const mode = fieldModes[div.dataset.field] || "number";
+    div.hidden = mode === "hidden";
+    if (div.classList.contains("banded")) {
+      const setMode = m => {
+        div.dataset.mode = m;
+        div.querySelector(".num").hidden = m !== "number";
+        div.querySelector(".band").hidden = m !== "band";
+        div.querySelector(".swap").textContent = m === "band" ? "I have a lab number instead" : "I have a kit color result instead";
+        // clear the hidden control so it isn't used
+        (m === "band" ? div.querySelector(".num input") : div.querySelector(".band select")).value = "";
+      };
+      setMode(mode === "band" ? "band" : "number");
+      div.querySelector(".swap").addEventListener("click", e => { e.preventDefault(); setMode(div.dataset.mode === "band" ? "number" : "band"); });
+    }
+  });
+
+  // Location questions (arsenic)
+  document.querySelectorAll(".loc").forEach(div => {
+    const q = div.dataset.q;
+    div.innerHTML = `<span>${esc(div.textContent)}</span><span class="choices">${["yes", "no", "unsure"].map(v =>
+      `<label><input type="radio" name="loc_${q}" value="${v}"> ${v === "unsure" ? "Not sure" : v[0].toUpperCase() + v.slice(1)}</label>`).join("")}</span>`;
+  });
+
+  // Crops for this kit
+  const cropKeys = kit && kit.cropKeys && kit.cropKeys.length ? kit.cropKeys : R.crops.filter(c => c.isFood !== false).map(c => c.key);
+  const crops = R.crops.filter(c => cropKeys.includes(c.key));
+  crops.forEach(c => addOpt(document.getElementById("crop"), c.key, c.label, c.key === "tomato" || crops.length === 1));
   R.applicationMethods.forEach((m, i) => addOpt(document.getElementById("method"), m.key, m.label, i === 0));
   const thisMonth = new Date().getMonth() + 1;
-  DigestateCalc.MONTHS.forEach((m, i) => addOpt(document.getElementById("month"), i + 1, m, i + 1 === (R.noApplyMonths.map(Number).includes(thisMonth) ? 4 : thisMonth)));
+  const noMonths = (R.noApplyMonths || []).map(Number);
+  DigestateCalc.MONTHS.forEach((m, i) => addOpt(document.getElementById("month"), i + 1, m, i + 1 === (noMonths.includes(thisMonth) ? 4 : thisMonth)));
+
+  // Safety link
+  const latest = DigestateCalc.latestScreen(T);
+  document.getElementById("safety-link").innerHTML = latest
+    ? `Latest PPF safety test: ${Site.fmtDate(latest.sampleDate)}. <a href="index.html#safety">See results</a>`
+    : `No PPF safety test results have been posted yet. <a href="index.html#safety">About safety testing</a>`;
 
   const classLabel = { untreated: "Not heat-treated", treatedUntested: "Heat-treated, not pathogen-tested", treatedTested: "Heat-treated and pathogen-tested" };
-  const show = v => (v === null || v === undefined ? "not tested" : v);
+  const show = v => (v === null || v === undefined || v === "" ? "not tested" : v);
   document.getElementById("digestate-info").innerHTML =
     `<p><strong>${esc(D.batchName)}</strong>${D.sampleDate ? " · sampled " + esc(D.sampleDate) : ""}</p>
      <dl>
@@ -68,27 +78,41 @@
        <dt>Pathogen status</dt><dd>${esc(classLabel[D.pathogenClass] || D.pathogenClass)}</dd>
      </dl>`;
 
-  renderSafety();
+  document.getElementById("fill-example").addEventListener("click", e => {
+    e.preventDefault();
+    const ex = { pH: 6.5, nitrateN_ppm: 10, p_ppm: 30, k_ppm: 200, om_pct: 4, soilECe: 0.6, co2Burst_ppm: 60, microbialBiomass: 250, lead_ppm: 80, arsenic_ppm: 10 };
+    const bands = { p_band: "medium", k_band: "medium", om_band: "medium", lead_band: "low" };
+    for (const [k, v] of Object.entries(ex)) { const el = form.elements[k]; if (el && !el.closest(".field").hidden && !el.closest("label").hidden) el.value = v; }
+    for (const [k, v] of Object.entries(bands)) { const el = form.elements[k]; if (el && !el.closest(".field").hidden && !el.closest("label").hidden) el.value = v; }
+  });
 
-  const num = name => { const v = form.elements[name].value.trim(); return v === "" ? null : Number(v); };
+  const num = name => { const el = form.elements[name]; if (!el || el.closest(".field")?.hidden || el.closest("label").hidden) return null; const v = el.value.trim(); return v === "" ? null : Number(v); };
+  const band = name => { const el = form.elements[name]; if (!el || el.closest(".field")?.hidden || el.closest("label").hidden) return null; return el.value || null; };
+  const radio = name => { const el = form.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
 
   form.addEventListener("submit", e => {
     e.preventDefault();
     const area = num("area_sqft");
-    if (!area || area <= 0 || num("pH") == null) { out.hidden = false; out.innerHTML = `<p class="warn">Please enter the bed area and soil pH.</p>`; return; }
+    if (!area || area <= 0) { out.hidden = false; out.innerHTML = `<p class="warn">Please enter the area.</p>`; return; }
     const soil = {
       area_sqft: area, crop: form.elements.crop.value, bedType: form.elements.bedType.value,
       method: form.elements.method.value, month: Number(form.elements.month.value),
       pH: num("pH"), nitrateN_ppm: num("nitrateN_ppm"), sampleDepth_in: form.elements.sampleDepth_in.value,
       p_ppm: num("p_ppm"), k_ppm: num("k_ppm"), om_pct: num("om_pct"),
+      p_band: band("p_band"), k_band: band("k_band"), om_band: band("om_band"), lead_band: band("lead_band"),
       co2Burst_ppm: num("co2Burst_ppm"), microbialBiomass: num("microbialBiomass"),
-      soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm")
+      soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm"),
+      location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
     try { render(DigestateCalc.calculate(soil, D, R, T)); }
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   });
 
   function timingSteps(r) {
+    if (!r.isFood) {
+      return r.applications === 1 ? `<li>Apply in spring or early summer while the grass is growing, then water it in.</li>`
+        : `<li>Apply in spring and summer while the grass is growing, at least ${r.daysBetween} days apart. Water in each dose.</li>`;
+    }
     if (r.applications === 1) {
       return r.timing === "split" ? `<li>Apply 1 to 2 weeks before planting, or as a side-dressing beside growing plants.</li>`
                                   : `<li>Apply 1 to 2 weeks before planting.</li>`;
@@ -106,7 +130,7 @@
     if (r.stopped) steps = `<p class="big"><strong>Do not apply digestate to this bed right now.</strong></p>${stops}`;
     else if (r.applications === 0) steps = `<p class="big"><strong>No digestate is needed for this bed this season.</strong></p>`;
     else steps = `
-      <p class="big">Apply <strong>${r.totalDigestate_gal} gal (${r.totalDigestate_L} L)</strong> of digestate in total to your ${r.area_sqft} sq ft bed (${esc(r.cropLabel)}), in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
+      <p class="big">Apply <strong>${r.totalDigestate_gal} gal (${r.totalDigestate_L} L)</strong> of digestate in total to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"} (${esc(r.cropLabel)}), in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
       <ol class="steps">
         <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of digestate.</li>
         <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part digestate to ${r.dilutionParts} parts water).</li>
@@ -115,11 +139,12 @@
         <li>Pour the mix evenly onto the soil, not on leaves or anything you will eat.</li>
         <li>Within 1 hour, water it in well or rake it into the top few inches of soil, so the nitrogen stays in the soil.</li>
         <li>Skip a dose if heavy rain is forecast within 24 hours.</li>
-        <li>${r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep digestate off the edible parts."}</li>
+        <li>${!r.isFood ? "Keep people and pets off the area until it has been watered in and has dried." : r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep digestate off the edible parts."}</li>
         <li>Store digestate in a closed container. Wear gloves, and wash hands and produce afterward.</li>
       </ol>`;
     out.innerHTML = `
-      <h2>Your digestate plan</h2>
+      <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your digestate plan"}</h2>
+      ${r.isProvisional ? `<div class="provisional">This plan uses kit bands or missing results, so it leans on the cautious side. Lab results will firm it up. <details><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></div>` : ""}
       ${warn}
       ${steps}
       <h3>About your soil</h3>

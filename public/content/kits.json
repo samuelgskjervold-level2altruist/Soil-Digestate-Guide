@@ -1,0 +1,70 @@
+{
+  "heading": "Choose your soil test kit",
+  "intro": "Every kit comes with pictorial instructions and a QR code that opens the right part of the calculator. Prices and kit contents are a draft plan and may change.",
+  "kits": [
+    {
+      "slug": "same-day",
+      "name": "Same-day kit",
+      "tagline": "Test at home today and get a provisional plan today. No lab needed.",
+      "position": "top",
+      "who": "Anyone who wants to start now, at a workshop or at home.",
+      "price": "About $10–15 per kit (estimate)",
+      "turnaround": "Same day (lead screen is read again the next day)",
+      "home": ["pH (test strips)", "Nitrate (quick-test tube and strip)", "Phosphorus, potassium and organic matter (color bands)", "Lead screen (color test)"],
+      "hub": ["Optional: salts (EC pen) and soil life (microBIOMETER)"],
+      "lab": [],
+      "note": "This kit cannot test arsenic, so the plan stays provisional for food beds until a lab or a free WA Ecology screening confirms lead and arsenic.",
+      "buttonText": "Enter same-day kit results",
+      "cropKeys": [],
+      "fields": { "pH": "number", "nitrate": "number", "P": "band", "K": "band", "OM": "band", "lead": "band", "arsenic": "hidden", "salts": "number", "co2": "hidden", "microbial": "number" }
+    },
+    {
+      "slug": "lawn",
+      "name": "Lawn care kit",
+      "tagline": "For lawns, parks and parking strips.",
+      "position": "middle",
+      "who": "Homeowners and groundskeepers.",
+      "price": "About $46–55 per sample (estimate)",
+      "turnaround": "1–3 weeks for lab results",
+      "home": ["pH", "Nitrate"],
+      "hub": [],
+      "lab": ["Phosphorus, potassium, organic matter, salts, lead and arsenic"],
+      "note": "",
+      "buttonText": "Enter lawn kit results",
+      "cropKeys": ["lawn"],
+      "fields": { "pH": "number", "nitrate": "number", "P": "number", "K": "number", "OM": "number", "lead": "number", "arsenic": "number", "salts": "number", "co2": "hidden", "microbial": "hidden" }
+    },
+    {
+      "slug": "garden",
+      "name": "Home & community garden kit",
+      "tagline": "For home beds, P-Patches and DVSA gardens.",
+      "position": "middle",
+      "who": "Gardeners growing food or flowers.",
+      "price": "About $62 per sample (estimate)",
+      "turnaround": "1–3 weeks for lab results",
+      "home": ["pH", "Nitrate"],
+      "hub": ["Salts (EC)", "Soil life (microBIOMETER)"],
+      "lab": ["Phosphorus, potassium, organic matter, salts, lead and arsenic"],
+      "note": "",
+      "buttonText": "Enter garden kit results",
+      "cropKeys": [],
+      "fields": { "pH": "number", "nitrate": "number", "P": "number", "K": "number", "OM": "number", "lead": "number", "arsenic": "number", "salts": "number", "co2": "hidden", "microbial": "number" }
+    },
+    {
+      "slug": "farm",
+      "name": "Commercial farm kit",
+      "tagline": "Full lab panel for market and urban farms.",
+      "position": "bottom",
+      "who": "Farms over about half an acre.",
+      "price": "About $216 per sample (less at 16+ samples, estimate)",
+      "turnaround": "4–5 weeks for lab results",
+      "home": ["pH and nitrate for in-season checks"],
+      "hub": [],
+      "lab": ["Full panel: nutrients, organic matter, salts, metals, soil respiration and microbial biomass"],
+      "note": "",
+      "buttonText": "Enter farm kit results",
+      "cropKeys": [],
+      "fields": { "pH": "number", "nitrate": "number", "P": "number", "K": "number", "OM": "number", "lead": "number", "arsenic": "number", "salts": "number", "co2": "number", "microbial": "number" }
+    }
+  ]
+}

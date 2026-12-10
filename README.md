@@ -1,18 +1,22 @@
-# Soil Test to Digestate Guide (draft v0.2)
+# Soil Test to Digestate Guide (draft v0.3)
 
-A website where community gardeners enter a bed's soil test results and get plain-language instructions for applying DVSA food-waste digestate. Content lives in plain JSON files edited with Pages CMS (or GitHub's editor); the site is published by Vercel.
+A website with a home page (general information on digestate, podcast and papers), a soil test kit options page, and a calculator where gardeners enter a bed's soil test results and get plain-language instructions for applying DVSA food-waste digestate. Content lives in plain JSON files edited with Pages CMS (or GitHub's editor); the site is published by Vercel.
 
 **Status: draft.** Rules come from the research doc "Digestate application rules, thresholds and formulas" and are tagged Sourced, Derived or Guess. The digestate values are placeholders (modelled on a typical UK food-waste digestate) until DVSA lab results arrive.
 
 ## Where things are
 | What | File | Pages CMS form |
 |---|---|---|
+| Home page text and information links | `public/content/home.json` | Home page |
+| Soil test kits (order, contents, calculator inputs) | `public/content/kits.json` | Soil test kits |
 | PPF safety (tox screen) results | `public/content/toxscreens.json` | PPF safety test results |
 | Digestate lab analysis | `public/content/digestate.json` | Digestate lab values |
-| Page title, intro, banner, footer | `public/content/page.json` | Page text |
+| Calculator title, intro, banner, footer | `public/content/page.json` | Page text |
 | Every rate and threshold | `public/content/rules.json` | Application rules (advanced) |
 | Calculation | `public/calc.js` | (code) |
-| Page wiring | `public/index.html`, `public/app.js`, `public/style.css` | (code) |
+| Pages | `index.html` + `home.js` (home), `kits.html` + `kits.js`, `calculator.html` + `app.js`, shared `site.js` | (code) |
+| Colors and fonts (rebrand here) | `public/theme.css` | (code) |
+| Layout styles | `public/style.css` | (code) |
 | Form definitions | `.pages.yml` | (config) |
 
 There is no build step and no dependencies. Vercel serves the `public/` folder as-is.
@@ -24,9 +28,12 @@ There is no build step and no dependencies. Vercel serves the `public/` folder a
 
 ## Local preview and tests
 ```
-npx serve public     # preview at http://localhost:3000
+python3 -m http.server 3000 -d public   # preview at http://localhost:3000
 node test/calc.test.js
 ```
+
+## Kits and the calculator
+Each kit links to `calculator.html?kit=<short id>` (use that link in QR codes). The kit's `fields` choose, per input, a number box, a Low/Medium/High color band, or nothing. Bands use the cautious edge in `rules.kitBands`. Any band or unknown input labels the result "Same-day plan (provisional)". Unknown salts cut the rate (`unknownSaltsRateFactor`) and use the gentler dilution. If lead or arsenic is not confirmed by a lab (or the location questions are not all "no" for arsenic), food beds are restricted to flowers, paths or raised beds of clean soil.
 
 ## How the calculation works
 Checks run in order; any stop gives advice instead of a rate.

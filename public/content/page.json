@@ -1,5 +1,5 @@
 {
-  "title": "Soil Test to Digestate Guide",
+  "title": "Digestate calculator",
   "intro": "Enter your garden bed's soil test results and get step-by-step instructions for applying DVSA food-waste digestate.",
   "banner": "Draft version. Rules now follow cited extension and regulatory sources, but some values are still estimates, and the digestate values are placeholders until DVSA lab results are in. Do not apply digestate based on these results yet.",
   "footer": "Built for the Duwamish Valley Sustainability Association community-garden digestate study."

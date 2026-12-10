@@ -45,6 +45,23 @@
 
   function calculate(soil, dig, R, tox) {
     const stops = [], warnings = [], notes = [];
+    soil = { ...soil };
+
+    // ---------- 0. Kit bands, unknowns and the provisional label ----------
+    const provisional = [];
+    const B = R.kitBands || {};
+    const fromBand = (numKey, bandKey, table, label) => {
+      if (has(soil[numKey])) return;
+      if (soil[bandKey] && table && has(table[soil[bandKey]])) { soil[numKey] = table[soil[bandKey]]; provisional.push(`${label}: kit band (${soil[bandKey]})`); }
+      else provisional.push(`${label}: not known`);
+    };
+    if (!has(soil.pH)) provisional.push("pH: not known");
+    if (!has(soil.nitrateN_ppm)) provisional.push("Nitrate: not known");
+    fromBand("p_ppm", "p_band", B.P_ppm, "Phosphorus");
+    fromBand("k_ppm", "k_band", B.K_ppm, "Potassium");
+    fromBand("om_pct", "om_band", B.OM_pct, "Organic matter");
+    if (!has(soil.lead_ppm)) provisional.push(soil.lead_band ? `Lead: kit screen (${soil.lead_band})` : "Lead: not known");
+    if (!has(soil.arsenic_ppm)) provisional.push("Arsenic: not known");
     const crops = Array.isArray(R.crops) ? Object.fromEntries(R.crops.map(c => [c.key, c])) : R.crops;
     const methods = Array.isArray(R.applicationMethods) ? Object.fromEntries(R.applicationMethods.map(m => [m.key, m])) : R.applicationMethods;
     const crop = crops[soil.crop];
@@ -56,7 +73,7 @@
     if (has(soil.arsenic_ppm)) {
       if (soil.arsenic_ppm > R.soilArsenic_ppm.stop) stops.push(`Soil arsenic (${soil.arsenic_ppm} ppm) is above ${R.soilArsenic_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
       else if (soil.arsenic_ppm > R.soilArsenic_ppm.advise) warnings.push(`Soil arsenic (${soil.arsenic_ppm} ppm) is above ${R.soilArsenic_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
-    } else notes.push("No arsenic result. The Duwamish Valley is industrial, so include arsenic and lead in the soil test.");
+    }
     if (has(soil.lead_ppm)) {
       if (soil.lead_ppm > R.soilLead_ppm.stop) stops.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
       else if (soil.lead_ppm > R.soilLead_ppm.advise) warnings.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
@@ -73,6 +90,22 @@
     }
     const untestedMetals = Object.keys(R.digestateMetalLimits_mgPerKgDM).filter(m => !has(metals[m]));
     if (untestedMetals.length) notes.push("The latest digestate test has no result for: " + untestedMetals.join(", ") + ". Test metals before wide use.");
+
+    // Food-bed rule when lead or arsenic only come from a kit screen or location questions
+    let foodBedRestricted = false;
+    const restrictReasons = [];
+    const isFood = crop.isFood !== false;
+    if (!has(soil.lead_ppm) && soil.lead_band !== "low") restrictReasons.push(soil.lead_band ? `the kit lead screen read ${soil.lead_band}` : "lead has not been tested");
+    if (!has(soil.arsenic_ppm)) {
+      const loc = soil.location || {};
+      const qs = { plume: "inside the Tacoma Smelter Plume area", industrial: "near the Duwamish industrial corridor", oldBuilding: "near a building built before 1978", busyRoad: "near a busy road" };
+      const flagged = Object.keys(qs).filter(k => loc[k] !== "no");
+      if (flagged.length) restrictReasons.push("arsenic has not been tested and the bed may be " + flagged.map(k => qs[k] + (loc[k] === "yes" ? "" : " (unsure)")).join(", "));
+    }
+    if (isFood && restrictReasons.length) {
+      foodBedRestricted = true;
+      warnings.push("Until a lab confirms lead and arsenic, use this digestate only on flowers, paths, or raised beds filled with clean imported soil, not in-ground food beds. Why: " + restrictReasons.join("; ") + ". A free WA Ecology SoilSHOP screening or a low-cost lab lead + arsenic test can unlock food beds.");
+    }
 
     // ---------- 2. Season gate ----------
     if (has(soil.month) && R.noApplyMonths.map(Number).includes(Number(soil.month)))
@@ -123,6 +156,11 @@
     const annualCapL = (R.maxAnnualTotalN_lb_per100sqft * G_PER_LB) / dig.totalN_gPerL;
     if (L100 > annualCapL) { L100 = annualCapL; limitedBy = "yearly nitrogen limit"; }
 
+    if (!has(soil.soilECe) && has(R.unknownSaltsRateFactor) && L100 > 0) {
+      L100 *= R.unknownSaltsRateFactor;
+      notes.push(`Soil salts were not tested, so the dose was lowered by ${Math.round((1 - R.unknownSaltsRateFactor) * 100)}% and the digestate is diluted more, to be safe.`);
+    }
+
     // ---------- 5. P cap ----------
     const p2o5 = has(dig.P2O5_gPerL) ? dig.P2O5_gPerL : has(dig.P_gPerL) ? dig.P_gPerL * 2.29 : 0;
     const k2o  = has(dig.K2O_gPerL)  ? dig.K2O_gPerL  : has(dig.K_gPerL)  ? dig.K_gPerL * 1.20 : 0;
@@ -153,7 +191,7 @@
     const nApps = L100 > 1e-9 ? Math.ceil(L100 / capPerDoseL - 1e-9) : 0;
 
     // ---------- 7. Dilution ----------
-    const target = crop.saltSensitive ? R.targetDilutedEC.sensitive : R.targetDilutedEC.normal;
+    const target = (crop.saltSensitive || !has(soil.soilECe)) ? R.targetDilutedEC.sensitive : R.targetDilutedEC.normal;
     const dilutionParts = has(dig.ec_dS_per_m) ? Math.max(R.minDilutionParts, Math.ceil(dig.ec_dS_per_m / target) - 1) : Math.max(R.minDilutionParts, 4);
     if (has(dig.chloride_mgPerL) && dig.chloride_mgPerL > R.chlorideWarn_mgPerL && crop.saltSensitive)
       warnings.push(`Digestate chloride is high (${dig.chloride_mgPerL} mg/L) and ${crop.label.toLowerCase()} is salt-sensitive. Watch for leaf-edge burn.`);
@@ -204,7 +242,8 @@
       totalDigestate_L: round(totalL, 2), totalDigestate_gal: round(totalL / L_PER_GAL, 2),
       perApp_L: round(perAppL, 2), perApp_gal: round(perAppL / L_PER_GAL, 2),
       perAppWater_L: round(perAppL * dilutionParts, 1), perAppWater_gal: round(perAppL * dilutionParts / L_PER_GAL, 1),
-      pathogenClass: cls, harvestDays
+      pathogenClass: cls, harvestDays: isFood ? harvestDays : 0, isFood,
+      provisional, isProvisional: provisional.length > 0, foodBedRestricted
     };
   }
 

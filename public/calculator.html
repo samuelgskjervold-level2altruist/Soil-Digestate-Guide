@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digestate calculator</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+  <main>
+    <h1 id="page-title">Digestate calculator</h1>
+    <p class="sub" id="page-intro"></p>
+    <div class="banner" id="page-banner"></div>
+
+    <div id="kit-box" class="kit-box"></div>
+    <p class="safety-link" id="safety-link"></p>
+
+    <form id="soil-form" novalidate>
+      <fieldset>
+        <legend>1. Your garden bed</legend>
+        <label>Area (square feet)
+          <input type="number" name="area_sqft" min="1" step="any" value="32" required>
+          <small>A 4 ft × 8 ft bed is 32 sq ft.</small>
+        </label>
+        <label>What will you grow?
+          <select name="crop" id="crop"></select>
+        </label>
+        <label>Bed history
+          <select name="bedType">
+            <option value="newBed">New bed, or few years of compost/amendments</option>
+            <option value="establishedBed">Established bed with years of compost/amendments</option>
+          </select>
+        </label>
+        <label>How will you apply the digestate?
+          <select name="method" id="method"></select>
+        </label>
+        <label>Month you plan to apply
+          <select name="month" id="month"></select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Soil test results</legend>
+        <p><small>Leave a box empty, or choose "Don't know", if you don't have that result. <a href="#" id="fill-example">Fill in example numbers</a> to try it out.</small></p>
+
+        <div class="field" data-field="pH">
+          <label>pH <input type="number" name="pH" step="0.1" min="3" max="10" placeholder="e.g. 6.5"></label>
+        </div>
+        <div class="field" data-field="nitrate">
+          <label>Nitrate-N (ppm) <input type="number" name="nitrateN_ppm" step="any" min="0" placeholder="e.g. 10"></label>
+          <label>Sample depth
+            <select name="sampleDepth_in"><option value="6">0–6 inches</option><option value="12">0–12 inches</option></select>
+          </label>
+        </div>
+        <div class="field banded" data-field="P">
+          <label class="num">Phosphorus, Bray P1 (ppm) <input type="number" name="p_ppm" step="any" min="0" placeholder="e.g. 30"></label>
+          <label class="band">Phosphorus (kit color band) <select name="p_band"><option value="">Don't know</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <a href="#" class="swap"></a>
+        </div>
+        <div class="field banded" data-field="K">
+          <label class="num">Potassium, K (ppm) <input type="number" name="k_ppm" step="any" min="0" placeholder="e.g. 200"></label>
+          <label class="band">Potassium (kit color band) <select name="k_band"><option value="">Don't know</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <a href="#" class="swap"></a>
+        </div>
+        <div class="field banded" data-field="OM">
+          <label class="num">Organic matter (%) <input type="number" name="om_pct" step="0.1" min="0" placeholder="e.g. 4"></label>
+          <label class="band">Organic matter (kit vials) <select name="om_band"><option value="">Don't know</option><option value="low">About 1% or less</option><option value="medium">About 2–3%</option><option value="high">Over 4%</option></select></label>
+          <a href="#" class="swap"></a>
+        </div>
+        <div class="field" data-field="salts">
+          <label>Soil salts, EC (saturated paste, dS/m) <input type="number" name="soilECe" step="any" min="0"></label>
+        </div>
+        <div class="field" data-field="co2">
+          <label>CO₂ respiration (Solvita CO₂-burst, ppm CO₂-C) <input type="number" name="co2Burst_ppm" step="any" min="0"></label>
+        </div>
+        <div class="field" data-field="microbial">
+          <label>Microbial biomass (µg C per g soil, e.g. microBIOMETER) <input type="number" name="microbialBiomass" step="any" min="0"></label>
+        </div>
+        <div class="field banded" data-field="lead">
+          <label class="num">Lead, Pb (ppm, from a lab) <input type="number" name="lead_ppm" step="any" min="0"></label>
+          <label class="band">Lead (kit screen, read at 24 hours) <select name="lead_band"><option value="">Don't know</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <a href="#" class="swap"></a>
+        </div>
+        <div class="field" data-field="arsenic">
+          <label>Arsenic, As (ppm, from a lab) <input type="number" name="arsenic_ppm" step="any" min="0"></label>
+        </div>
+      </fieldset>
+
+      <fieldset id="location-questions">
+        <legend>3. About where the soil is</legend>
+        <p><small>Needed only if you don't have a lab arsenic result. Not sure about the smelter plume? Look up the address on the <a href="https://apps.ecology.wa.gov/dirtalert" target="_blank" rel="noopener">Dirt Alert map</a>.</small></p>
+        <div class="loc" data-q="plume">Is it inside the Tacoma Smelter Plume area?</div>
+        <div class="loc" data-q="industrial">Is it near the Duwamish industrial corridor?</div>
+        <div class="loc" data-q="oldBuilding">Is it near a building built before 1978?</div>
+        <div class="loc" data-q="busyRoad">Is it near a busy road?</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Digestate batch</legend>
+        <div id="digestate-info"></div>
+        <small>These values come from the current digestate lab analysis and are updated whenever a new analysis arrives.</small>
+      </fieldset>
+
+      <button type="submit">Get application instructions</button>
+    </form>
+
+    <section id="result" hidden aria-live="polite"></section>
+  </main>
+  <footer id="site-footer" class="site-footer"><p><span class="footer-text"></span> Rules version <span id="rules-version"></span>.</p></footer>
+  <script src="calc.js"></script>
+  <script src="site.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

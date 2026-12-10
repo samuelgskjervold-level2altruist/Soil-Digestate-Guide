@@ -1,0 +1,37 @@
+{
+  "siteName": "DVSA Soil & Digestate",
+  "logoUrl": "",
+  "heroTitle": "Healthy soil, safely fed",
+  "heroText": "Test your soil, see what's in DVSA's food-waste digestate (PPF), and get clear steps for using it on your lawn, garden or farm.",
+  "kitsButton": "Choose a soil test kit",
+  "calculatorButton": "I already have lab results",
+  "infoHeading": "General information",
+  "infoSections": [
+    {
+      "heading": "What is anaerobic digestion?",
+      "links": [
+        { "title": "Basic information about anaerobic digestion", "description": "US EPA overview of how digesters turn food waste into biogas and digestate.", "url": "https://www.epa.gov/anaerobic-digestion/basic-information-about-anaerobic-digestion" },
+        { "title": "Fertilizing with manure and other organic amendments (PNW 533)", "description": "Pacific Northwest extension guide to using organic amendments like digestate.", "url": "https://extension.oregonstate.edu/catalog/pub/pnw-533-fertilizing-manure-other-organic-amendments" }
+      ]
+    },
+    {
+      "heading": "Podcast",
+      "links": [
+        { "title": "DVSA digestate podcast", "description": "Episodes coming soon.", "url": "" }
+      ]
+    },
+    {
+      "heading": "Scientific papers",
+      "links": [
+        { "title": "Food-waste digestate for Duwamish Valley community gardens", "description": "DVSA independent study paper. Coming soon.", "url": "" }
+      ]
+    },
+    {
+      "heading": "Soil safety in our area",
+      "links": [
+        { "title": "Dirt Alert map (WA Ecology)", "description": "Check whether an address is in the Tacoma Smelter Plume area, where arsenic and lead can be high.", "url": "https://apps.ecology.wa.gov/dirtalert" },
+        { "title": "King County Dirt Alert", "description": "Safe gardening and play tips for soil that may contain arsenic or lead, in several languages.", "url": "https://kingcounty.gov/en/dept/dph/health-safety/environmental-health/healthy-water-air-soil/lead-toxics-program/dirt-alert" }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ const assert = require("assert");
 const D = require("../public/content/digestate.json"), R = require("../public/content/rules.json");
 const { calculate } = require("../public/calc.js");
 const base = { area_sqft: 100, crop: "tomato", bedType: "newBed", method: "incorporated", month: 4, pH: 6.5,
-  nitrateN_ppm: 10, sampleDepth_in: 6, p_ppm: 30, k_ppm: 200, om_pct: 4, co2Burst_ppm: 60, microbialBiomass: 250 };
+  nitrateN_ppm: 10, sampleDepth_in: 6, p_ppm: 30, k_ppm: 200, om_pct: 4, co2Burst_ppm: 60, microbialBiomass: 250, soilECe: 0.5 };
 const c = s => calculate({ ...base, ...s }, D, R);
 
 const r = c({}); console.log(r);
@@ -26,6 +26,7 @@ assert(c({ lead_ppm: 600 }).stopped);
 assert(!c({ lead_ppm: 300 }).stopped && c({ lead_ppm: 300 }).warnings.some(w => w.includes("raised beds")));
 // salt gate: lettuce threshold 1.3
 assert(c({ crop: "lettuce", soilECe: 1.5 }).stopped);
+assert(c({ soilECe: null }).totalDigestate_L < r.totalDigestate_L && c({ soilECe: null }).dilutionParts === 7);
 // sensitive crop dilutes more (EC 15: target 2 -> 7 parts; target 3 -> 4 parts)
 assert.strictEqual(c({ crop: "carrot" }).dilutionParts, 7);
 assert.strictEqual(r.dilutionParts, 4);
@@ -63,3 +64,24 @@ assert(calculate(base, D, R, { screens: [passing, failing] }).stopped);
 assert(!calculate(base, D, R, { screens: [passing] }).stopped);
 assert(calculate(base, D, R, { screens: [] }).notes.some(n => n.includes("No safety test")));
 console.log("Safety tests passed");
+
+// ---- Kit bands, provisional label, food-bed rule ----
+const labFull = { ...base, lead_ppm: 50, arsenic_ppm: 8 };
+assert.strictEqual(c(labFull).isProvisional, false);
+assert.strictEqual(c(labFull).foodBedRestricted, false);
+const kit = { area_sqft: 100, crop: "tomato", bedType: "newBed", method: "incorporated", month: 4, pH: 6.5, nitrateN_ppm: 10,
+  p_band: "medium", k_band: "low", om_band: "medium", lead_band: "low",
+  location: { plume: "no", industrial: "no", oldBuilding: "no", busyRoad: "no" } };
+let rk = calculate(kit, D, R);
+assert(rk.isProvisional && !rk.foodBedRestricted && rk.totalDigestate_L > 0);
+assert.strictEqual(rk.pBand, "medium"); assert.strictEqual(rk.kBand, "low");
+// cautious edge: medium P band → top of medium (40)
+assert(calculate({ ...kit, p_band: "high" }, D, R).pBand === "high");
+// lead medium or any location unsure → restricted, not stopped
+assert(calculate({ ...kit, lead_band: "medium" }, D, R).foodBedRestricted);
+assert(calculate({ ...kit, location: { ...kit.location, industrial: "unsure" } }, D, R).foodBedRestricted);
+assert(!calculate({ ...kit, lead_band: "high" }, D, R).stopped);
+// lawn is not food: never restricted, no harvest wait
+const lawn = calculate({ ...kit, crop: "lawn", lead_band: "high" }, D, R);
+assert(!lawn.foodBedRestricted && lawn.harvestDays === 0);
+console.log("Kit tests passed");

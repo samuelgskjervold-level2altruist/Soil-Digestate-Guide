@@ -7,7 +7,8 @@
       "group": "light",
       "saltECe": 1,
       "touchesSoil": false,
-      "saltSensitive": true
+      "saltSensitive": true,
+      "isFood": true
     },
     {
       "key": "cucumber",
@@ -15,7 +16,8 @@
       "group": "light",
       "saltECe": 2.5,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "radish",
@@ -23,7 +25,8 @@
       "group": "light",
       "saltECe": 1.2,
       "touchesSoil": true,
-      "saltSensitive": true
+      "saltSensitive": true,
+      "isFood": true
     },
     {
       "key": "spinach",
@@ -31,7 +34,8 @@
       "group": "light",
       "saltECe": 2,
       "touchesSoil": true,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "squash",
@@ -39,7 +43,8 @@
       "group": "light",
       "saltECe": 4.9,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "carrot",
@@ -47,7 +52,8 @@
       "group": "medium",
       "saltECe": 1,
       "touchesSoil": true,
-      "saltSensitive": true
+      "saltSensitive": true,
+      "isFood": true
     },
     {
       "key": "corn",
@@ -55,7 +61,8 @@
       "group": "medium",
       "saltECe": 1.7,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "lettuce",
@@ -63,7 +70,8 @@
       "group": "medium",
       "saltECe": 1.3,
       "touchesSoil": true,
-      "saltSensitive": true
+      "saltSensitive": true,
+      "isFood": true
     },
     {
       "key": "onion",
@@ -71,7 +79,8 @@
       "group": "medium",
       "saltECe": 1.2,
       "touchesSoil": true,
-      "saltSensitive": true
+      "saltSensitive": true,
+      "isFood": true
     },
     {
       "key": "pepper",
@@ -79,7 +88,8 @@
       "group": "medium",
       "saltECe": 1.5,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "tomato",
@@ -87,7 +97,8 @@
       "group": "medium",
       "saltECe": 2.5,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "beet",
@@ -95,7 +106,8 @@
       "group": "medium",
       "saltECe": 4,
       "touchesSoil": true,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "broccoli",
@@ -103,7 +115,8 @@
       "group": "heavy",
       "saltECe": 2.8,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "cabbage",
@@ -111,7 +124,8 @@
       "group": "heavy",
       "saltECe": 1.8,
       "touchesSoil": true,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "cauliflower",
@@ -119,7 +133,8 @@
       "group": "heavy",
       "saltECe": 1.8,
       "touchesSoil": false,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "celery",
@@ -127,7 +142,8 @@
       "group": "heavy",
       "saltECe": 1.8,
       "touchesSoil": true,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
     },
     {
       "key": "potato",
@@ -135,7 +151,17 @@
       "group": "heavy",
       "saltECe": 1.7,
       "touchesSoil": true,
-      "saltSensitive": false
+      "saltSensitive": false,
+      "isFood": true
+    },
+    {
+      "key": "lawn",
+      "label": "Lawn / turf",
+      "group": "light",
+      "saltECe": 3.0,
+      "touchesSoil": false,
+      "saltSensitive": false,
+      "isFood": false
     }
   ],
   "cropNeed_lbN_per100sqft": {
@@ -269,5 +295,23 @@
   "pathogenLimits": {
     "ecoliMax_CFUperG": 1000,
     "salmonellaMustBeAbsent": true
-  }
+  },
+  "kitBands": {
+    "P_ppm": {
+      "low": 19,
+      "medium": 40,
+      "high": 100
+    },
+    "K_ppm": {
+      "low": 149,
+      "medium": 250,
+      "high": 800
+    },
+    "OM_pct": {
+      "low": 1,
+      "medium": 2,
+      "high": 4
+    }
+  },
+  "unknownSaltsRateFactor": 0.75
 }

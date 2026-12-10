@@ -1,0 +1,16 @@
+/* THEME: change these to rebrand the whole site (colors, fonts, corner rounding).
+   Add a logo by setting "logoUrl" in content/home.json. */
+:root {
+  --green: #2f6b3a;        /* main brand color: headings, buttons */
+  --green-dark: #245530;   /* button hover */
+  --soil: #6b4f2f;         /* secondary color: section headings */
+  --bg: #faf8f3;           /* page background */
+  --card: #ffffff;         /* card background */
+  --border: #d8d2c4;       /* card borders */
+  --text: #222222;
+  --muted: #666666;
+  --warn: #fff3cd; --warnb: #c79a00;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --heading-font: var(--font);
+  --radius: 8px;
+}
