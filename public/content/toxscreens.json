@@ -1,5 +1,9 @@
 {
   "heading": "Is the digestate safe? Latest test results",
-  "intro": "Every batch of DVSA digestate (PPF) is sent to a lab to check for harmful bacteria and heavy metals. The newest results are shown first and compared with US and UK safety limits. Results are posted here as soon as they come back.",
-  "screens": []
+  "intro": "Every batch of DVSA digestate (PPF) is sent to a lab to check for harmful bacteria and heavy metals. The newest results are shown first and compared with US and UK safety limits. Results are posted here as soon as they come back.w",
+  "screens": [
+    {
+      "sampleDate": "2026-12-10"
+    }
+  ]
 }
