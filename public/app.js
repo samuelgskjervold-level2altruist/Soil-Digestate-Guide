@@ -93,7 +93,7 @@
      </dl>`;
 
   // ---- Which PPF batch? (batch library = every posted safety test) ----
-  const STATUS_TEXT = { ok: "OK to use", fail: "DO NOT USE: above a safety limit", expired: "DO NOT USE: past use-by date", untested: "not tested yet" };
+  const STATUS_TEXT = { ok: "OK to use", fail: "DO NOT USE: above a safety limit", expired: R.expiredBatchStops === false ? "past use-by date: flowers, lawns, paths only" : "DO NOT USE: past use-by date", untested: "not tested yet" };
   const batches = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")))
     .map(x => ({ s: x, st: DigestateCalc.batchStatus(x, R, new Date().toISOString().slice(0, 10)) }));
   const wantBatch = new URLSearchParams(location.search).get("batch") || "";

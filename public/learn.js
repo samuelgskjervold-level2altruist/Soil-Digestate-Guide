@@ -37,7 +37,14 @@
   const BAND_VALUES = ["low", "medium", "high"];
 
   const SOIL_TYPES = { sandy: "Sandy (gritty, falls apart)", loamy: "Loamy (crumbly, a bit of everything)", clay: "Clay (sticky, makes a long ribbon)", unsure: "Not sure" };
-  const SETTINGS = { inGround: "In-ground bed", raised: "Raised bed", lawn: "Lawn or grass", field: "Farm field", container: "Containers or pots" };
+  const SITE_TYPES = { communityGarden: "Community garden", personalGarden: "Personal or home garden", farm: "Commercial farm" };
+  // Which site list each kit shares into. Lawns/yards are left out of shared data on purpose.
+  const KIT_SITE_TYPES = { farm: ["farm"], garden: ["communityGarden", "personalGarden"], "same-day": ["communityGarden", "personalGarden"], lab: ["communityGarden", "personalGarden", "farm"], lawn: [] };
+  const siteTypesForKit = kit => KIT_SITE_TYPES[kit] || KIT_SITE_TYPES.lab;
+  const SETTINGS = { inGround: "In-ground beds or field rows", raised: "Raised beds", container: "Containers or pots" };
+  const AMENDMENTS = { compost: "Compost", manure: "Manure", fertilizer: "Other fertilizer (bagged, organic or synthetic)", lime: "Lime" };
+  // Lab numbers vs kit colour bands, for research: "kit" if any value is a band.
+  const methodOf = values => (Object.keys(values || {}).some(k => k.endsWith("_band")) ? (Object.keys(values).some(k => /_(ppm|pct)$|^pH$|ECe|Burst|Biomass/.test(k)) ? "mixed" : "kit") : "lab");
   const OUTCOMES = { hungry: -1, healthy: 0, tooMuch: 1 }; // -1 = plants wanted more N, +1 = too much
   const DEFAULTS = {
     enabled: true,
@@ -224,6 +231,28 @@
     return { ...main, sites: sites.filter(s => !seen.has(s.code) && seen.add(s.code)), records };
   }
 
+  // One row per shared result, for research (spreadsheets, R, Python). Public display names only.
+  function toCSV(data) {
+    const V = ["pH", "nitrateN_ppm", "p_ppm", "k_ppm", "om_pct", "soilECe", "co2Burst_ppm", "microbialBiomass", "lead_ppm", "arsenic_ppm", "p_band", "k_band", "om_band", "lead_band"];
+    const head = ["result_id", "site_code", "site_name", "site_type", "neighborhood", "soil_type_estimate", "bed_type", "bed_history", "sample_date", "sample_depth_in", "method", "kit", "crop",
+      ...V, "ppf_gallons_since_last_test", "ppf_area_sqft", "ppf_application_dates", "days_last_application_to_sample", "ppf_batch", "ppf_totalN_gPerL", "ppf_P2O5_gPerL", "ppf_K2O_gPerL",
+      "no_ppf_comparison", "other_amendments", "plant_outcome", "same_spots_and_depth", "flags", "excluded", "notes"];
+    const q = v => { const t = v === undefined || v === null ? "" : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const rows = [head.join(",")];
+    for (const r of [...((data && data.records) || [])].sort((a, b) => String(a.site).localeCompare(String(b.site)) || String(a.sampleDate).localeCompare(String(b.sampleDate)))) {
+      const s = findSite(data, r.site) || {};
+      const a = r.appliedSinceLast || {};
+      const dates = (a.applications || []).map(x => x.date).filter(Boolean).sort();
+      const last = dates[dates.length - 1];
+      const d = a.digestate || {};
+      rows.push([r.id, r.site, s.name, s.siteType, s.neighborhood, s.soilType, s.setting, s.history, r.sampleDate, (r.values || {}).sampleDepth_in || 6, r.method || methodOf(r.values), r.kit, r.crop,
+        ...V.map(k => (r.values || {})[k]), a.gallons, a.area_sqft, dates.join(" "), last ? days(last, r.sampleDate) : "", d.batchName, d.totalN_gPerL, d.P2O5_gPerL, d.K2O_gPerL,
+        r.comparison ? "yes" : "", (r.amendmentsSinceLast || []).join(" "), r.outcome, r.quality && r.quality.sameSpotsAndDepth ? "yes" : "no",
+        (r.flags || []).join("; "), r.exclude ? "yes" : "", r.notes].map(q).join(","));
+    }
+    return rows.join("\n") + "\n";
+  }
+
   function siteRecords(data, code) {
     return ((data && data.records) || []).filter(r => r.site === code)
       .sort((a, b) => String(a.sampleDate).localeCompare(String(b.sampleDate)));
@@ -232,7 +261,7 @@
     return ((data && data.sites) || []).find(s => s.code === code) || null;
   }
 
-  const api = { SOIL_TYPES, SETTINGS, OUTCOMES, loadData, mergeData, nSignals, applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, siteRecords, findSite, median };
+  const api = { SITE_TYPES, KIT_SITE_TYPES, siteTypesForKit, AMENDMENTS, methodOf, toCSV, SOIL_TYPES, SETTINGS, OUTCOMES, loadData, mergeData, nSignals, applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, siteRecords, findSite, median };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SoilLearning = api;
 })(this);

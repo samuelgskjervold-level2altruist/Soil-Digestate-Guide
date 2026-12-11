@@ -110,10 +110,10 @@ assert.strictEqual(batchStatus(tox.screens[0], R, "2027-09-01").useBy, "2027-07-
 assert.strictEqual(batchStatus(tox.screens[1], R, "2027-06-01").status, "fail");
 assert.strictEqual(batchStatus(tox.screens[2], R, "2027-09-01").status, "ok");
 const withBatch = k => calculate({ ...soil, batchKey: batchKey(tox.screens[k]), today: "2027-09-01" }, D, R, tox);
-assert(withBatch(0).stopped && withBatch(0).stops[0].includes("use-by"));
+assert(!withBatch(0).stopped && withBatch(0).warnings.some(w => w.includes("use-by"))); // Samuel chose: warn only
+assert(calculate({ ...soil, batchKey: batchKey(tox.screens[0]), today: "2027-09-01" }, D, { ...R, expiredBatchStops: true }, tox).stopped);
 assert(withBatch(1).stopped);
 assert(!withBatch(2).stopped);
-assert(!calculate({ ...soil, batchKey: batchKey(tox.screens[0]), today: "2027-09-01" }, D, { ...R, expiredBatchStops: false }, tox).stopped);
 
 // ---- the share function, with a fake GitHub ----
 const handler = require("../api/share-results.js");
@@ -144,7 +144,7 @@ const call = (method, body) => new Promise(resolve => {
   process.env.GITHUB_TOKEN = "t"; process.env.GITHUB_REPO = "o/r";
   const gh = fakeGitHub({ conflictOnce: true });
   const ticket = handler.makeTicket(Date.now() - 10000);
-  const good = { ticket, siteName: "South Park P-Patch bed 4", profile: { neighborhood: "South Park", soilType: "clay", setting: "raised", history: "newBed" }, sampleDate: "2026-04-01", kit: "garden",
+  const good = { ticket, siteName: "South Park P-Patch bed 4", profile: { neighborhood: "South Park", siteType: "communityGarden", soilType: "clay", setting: "raised", history: "newBed" }, sampleDate: "2026-04-01", kit: "garden", consent: true,
     values: { pH: 6.5, p_ppm: 30, k_ppm: 200 }, quality: { followedInstructions: true, mixedSpots: true } };
 
   r = await call("POST", { ...good, ticket: handler.makeTicket(Date.now()) }); assert.strictEqual(r.code, 400); // too fast
@@ -153,24 +153,37 @@ const call = (method, body) => new Promise(resolve => {
   r = await call("POST", { ...good, siteName: "1234 Main St garden" }); assert(r.body.message.includes("street address"));
   r = await call("POST", { ...good, values: { pH: 65 } }); assert.strictEqual(r.code, 400);
   r = await call("POST", { ...good, quality: {} }); assert.strictEqual(r.code, 400);
+  r = await call("POST", { ...good, consent: false }); assert(r.body.message.includes("research"));
+  r = await call("POST", { ...good, kit: "lawn" }); assert(r.body.message.includes("not lawns"));
   assert.strictEqual(gh.doc().records.length, 0);
 
   r = await call("POST", good); assert.strictEqual(r.body.ok, true, JSON.stringify(r.body));  // survives one conflict
   const code = r.body.site.code; assert(/^south-park-p-patch-bed-4-[0-9a-f]{4}$/.test(code));
-  assert.strictEqual(r.body.site.soilType, "clay"); assert.strictEqual(r.body.site.setting, "raised");
+  assert.strictEqual(r.body.site.soilType, "clay"); assert.strictEqual(r.body.site.siteType, "communityGarden");
+  assert.strictEqual(r.body.record.method, "lab"); assert.strictEqual(r.body.record.consent.publicAndResearch, true); assert.strictEqual(r.body.site.setting, "raised");
   r = await call("POST", { ...good, siteName: "Bed 2", profile: { neighborhood: "1234 Main St", soilType: "bogus" } }); assert.strictEqual(r.code, 400);
   r = await call("POST", { ...good, siteName: "", siteCode: code, sampleDate: "2026-09-01", values: { pH: 8.5, p_ppm: 40 },
     quality: { followedInstructions: true, mixedSpots: true, sameSpotsAndDepth: true },
-    appliedSinceLast: { gallons: 10, area_sqft: 100, digestate: { batchName: "B1", P2O5_gPerL: 1.1, K2O_gPerL: "2.4", extra: "x" } }, outcome: "hungry" });
+    appliedSinceLast: { applications: [{ date: "2026-06-01", gallons: 6 }, { date: "2026-05-01", gallons: 4 }], area_sqft: 100, digestate: { batchName: "B1", P2O5_gPerL: 1.1, K2O_gPerL: "2.4", extra: "x" } },
+    outcome: "hungry", amendmentsSinceLast: ["compost", "bogus"] });
   assert.strictEqual(r.body.ok, true); assert.strictEqual(r.body.record.flags.length, 1); // pH jump flagged
   const doc = gh.doc();
   assert.strictEqual(doc.sites.length, 1); assert.strictEqual(doc.records.length, 2);
   assert.strictEqual(doc.records[1].appliedSinceLast.digestate.K2O_gPerL, 2.4);
   assert.strictEqual(doc.records[1].appliedSinceLast.digestate.extra, undefined);
   assert.strictEqual(doc.records[1].outcome, "hungry");
+  assert.strictEqual(doc.records[1].appliedSinceLast.gallons, 10);
+  assert.deepStrictEqual(doc.records[1].appliedSinceLast.applications.map(x => x.date), ["2026-05-01", "2026-06-01"]);
+  assert.deepStrictEqual(doc.records[1].amendmentsSinceLast, ["compost"]);
+  // research export
+  const csv = L.toCSV(doc).trim().split("\n");
+  assert.strictEqual(csv.length, 3); assert(csv[0].startsWith("result_id,site_code")); assert(csv[2].includes("2026-05-01 2026-06-01"));
+  // the farm kit can't add to a garden site
+  r = await call("POST", { ...good, kit: "farm", siteName: "", siteCode: code, sampleDate: "2026-08-01" }); assert(r.body.message.includes("different kind"));
   r = await call("POST", { ...good, siteName: "", siteCode: "nope-0000" }); assert.strictEqual(r.code, 400);
   r = await call("POST", { ...good, siteName: "", siteCode: code, sampleDate: "2026-09-01" }); assert(r.body.message.includes("already has a result"));
-  r = await call("POST", { ...good, siteName: "", siteCode: code, sampleDate: "2026-10-01" }); assert.strictEqual(r.body.ok, true);
+  r = await call("POST", { ...good, siteName: "", siteCode: code, sampleDate: "2026-10-01", comparison: true, appliedSinceLast: { gallons: 0, area_sqft: 100 } });
+  assert.strictEqual(r.body.ok, true); assert.strictEqual(r.body.record.comparison, true);
   r = await call("POST", { ...good, siteName: "", siteCode: code, sampleDate: "2026-10-02" }); assert.strictEqual(r.code, 429); // 3 per site per day
   // Staff pause sharing
   gh.store["public/content/soil-data-settings.json"] = { sha: "x", text: JSON.stringify({ sharingOpen: false, leftOut: [] }) };

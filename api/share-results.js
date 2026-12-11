@@ -97,6 +97,10 @@ module.exports = async function handler(req, res) {
     // ---- check the result ----
     if (!isDate(b.sampleDate)) return send(400, { ok: false, message: "Please give the date you took the soil sample." });
     if (b.sampleDate > today() || b.sampleDate < "2020-01-01") return send(400, { ok: false, message: "Please check the sample date." });
+    if (b.consent !== true) return send(400, { ok: false, message: "Please tick the box agreeing that shared results are public and may be used in DVSA research." });
+    const kit = KIT_SLUG.test(b.kit || "") ? b.kit : "lab";
+    const allowedTypes = Learn.siteTypesForKit(kit);
+    if (!allowedTypes.length) return send(400, { ok: false, message: "Sharing is for gardens and farms, not lawns." });
     const q = b.quality || {};
     if (!q.followedInstructions || !q.mixedSpots) return send(400, { ok: false, message: "Please tick the boxes that say how you took the sample. Shared results need to follow the kit steps." });
     const { values, errors } = Learn.cleanValues(b.values || {});
@@ -107,24 +111,40 @@ module.exports = async function handler(req, res) {
       site: "",
       sampleDate: b.sampleDate,
       submittedOn: today(),
-      kit: KIT_SLUG.test(b.kit || "") ? b.kit : "lab",
+      kit,
+      method: Learn.methodOf(values),
       crop: text(b.crop, 40),
       values,
       quality: { followedInstructions: true, mixedSpots: true, sameSpotsAndDepth: !!q.sameSpotsAndDepth },
     };
     const ap = b.appliedSinceLast;
-    if (ap && ap.gallons !== undefined && ap.gallons !== null && ap.gallons !== "") {
-      const gallons = Number(ap.gallons), area = Number(ap.area_sqft);
+    if (ap && ((Array.isArray(ap.applications) && ap.applications.length) || (ap.gallons !== undefined && ap.gallons !== null && ap.gallons !== ""))) {
+      // Each application with its date (for research); the total is what tuning uses.
+      const apps = [];
+      for (const x of Array.isArray(ap.applications) ? ap.applications : []) {
+        if (apps.length >= 30) return send(400, { ok: false, message: "Please list at most 30 applications." });
+        const g = Number(x && x.gallons);
+        if (!isDate(x && x.date) || x.date > b.sampleDate) return send(400, { ok: false, message: "Please give a date for each application, on or before the sample date." });
+        if (!(g > 0 && g <= 5000)) return send(400, { ok: false, message: "Please check the gallons for each application." });
+        apps.push({ date: x.date, gallons: g });
+      }
+      const gallons = apps.length ? Math.round(apps.reduce((t, x) => t + x.gallons, 0) * 1000) / 1000 : Number(ap.gallons);
+      const area = Number(ap.area_sqft);
       if (!(gallons >= 0 && gallons <= 5000)) return send(400, { ok: false, message: "Please check how many gallons of digestate you applied." });
       if (!(area > 0 && area <= 500000)) return send(400, { ok: false, message: "Please check the area the digestate went on (square feet)." });
       const d = ap.digestate || {};
       const num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
       record.appliedSinceLast = {
         gallons, area_sqft: area,
+        ...(apps.length ? { applications: apps.sort((x, y) => x.date.localeCompare(y.date)) } : {}),
         digestate: { batchName: text(d.batchName, 80), totalN_gPerL: num(d.totalN_gPerL), P2O5_gPerL: num(d.P2O5_gPerL), K2O_gPerL: num(d.K2O_gPerL) },
       };
     }
     if (record.appliedSinceLast && record.appliedSinceLast.gallons > 0 && Object.keys(Learn.OUTCOMES).includes(b.outcome)) record.outcome = b.outcome;
+    if (record.appliedSinceLast && record.appliedSinceLast.gallons === 0 && b.comparison === true) record.comparison = true;
+    const amend = (Array.isArray(b.amendmentsSinceLast) ? b.amendmentsSinceLast : []).filter(x => Object.keys(Learn.AMENDMENTS).includes(x));
+    if (amend.length) record.amendmentsSinceLast = [...new Set(amend)];
+    record.consent = { publicAndResearch: true, on: today() };
     const notes = text(b.notes, 300);
     if (notes) record.notes = notes;
 
@@ -143,6 +163,7 @@ module.exports = async function handler(req, res) {
         code: makeCode(name), name, created: today(),
         ...(neighborhood ? { neighborhood } : {}),
         soilType: Object.keys(Learn.SOIL_TYPES).includes(pr.soilType) ? pr.soilType : "unsure",
+        siteType: allowedTypes.includes(pr.siteType) ? pr.siteType : allowedTypes[0],
         setting: Object.keys(Learn.SETTINGS).includes(pr.setting) ? pr.setting : "inGround",
         history: ["newBed", "establishedBed"].includes(pr.history) ? pr.history : "newBed",
       };
@@ -188,6 +209,7 @@ module.exports = async function handler(req, res) {
       } else {
         site = all.sites.find(s => s.code === siteCode);
         if (!site) return send(400, { ok: false, message: "We couldn't find that site code. Check it, or choose \"This is a new site\"." });
+        if (site.siteType && !allowedTypes.includes(site.siteType)) return send(400, { ok: false, message: "That site is a different kind of site from this kit (garden or farm). Pick a site from the list for this kit." });
         if (todays.filter(r => r.site === site.code).length >= LIMITS.perSitePerDay)
           return send(429, { ok: false, message: "This site already has several results shared today. Please try again tomorrow." });
       }
@@ -195,6 +217,8 @@ module.exports = async function handler(req, res) {
       const prev = Learn.siteRecords(Learn.applySettings(all, settings), site.code).filter(r => r.sampleDate <= record.sampleDate && !r.exclude).pop();
       if (prev && prev.sampleDate === record.sampleDate) return send(400, { ok: false, message: "This site already has a result for that sample date." });
       record.flags = Learn.jumpFlags(prev, record);
+      const apps = (record.appliedSinceLast && record.appliedSinceLast.applications) || [];
+      if (prev && apps.some(x => x.date < prev.sampleDate)) record.flags.push("An application is dated before the previous test");
 
       const out = { ...doc, sites: newSite ? [...doc.sites, site] : doc.sites, records: [...doc.records, record] };
       const put = await gh("PUT", `contents/${DATA_PATH}`, {

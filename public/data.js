@@ -13,7 +13,7 @@
   const COLS = [["pH", "pH"], ["nitrateN_ppm", "Nitrate-N ppm"], ["p_ppm", "P ppm", "p_band"], ["k_ppm", "K ppm", "k_band"], ["om_pct", "OM %", "om_band"], ["soilECe", "Salts EC"], ["lead_ppm", "Lead ppm", "lead_band"], ["arsenic_ppm", "Arsenic ppm"]];
   const cell = (v, k, b) => v[k] !== undefined ? esc(v[k]) : b && v[b] ? `<span class="muted">${esc(v[b])} (kit)</span>` : "—";
 
-  const profile = s => [s.neighborhood, s.soilType && s.soilType !== "unsure" ? s.soilType + " soil" : "soil type not sure", SL.SETTINGS[s.setting] || s.area].filter(Boolean).map(esc).join(" · ");
+  const profile = s => [SL.SITE_TYPES[s.siteType], s.neighborhood, s.soilType && s.soilType !== "unsure" ? s.soilType + " soil" : "soil type not sure", SL.SETTINGS[s.setting] || s.area].filter(Boolean).map(esc).join(" · ");
   function nStatus(e) {
     if (e.active) return `<li><strong>Nitrogen:</strong> tuned from how plants did (${esc(e.source)}): doses are ${e.factor >= 1 ? Math.round((e.factor - 1) * 100) + "% higher" : Math.round((1 - e.factor) * 100) + "% lower"} than the international starting point.</li>`;
     return `<li><strong>Nitrogen:</strong> using international averages. Tuning starts after ${e.needed} shared results that say how plants did on a plan; ${e.count} so far.</li>`;
@@ -31,7 +31,10 @@
     const rows = recs.map(r => {
       const a = r.appliedSinceLast;
       const OUT = { hungry: "plants seemed hungry", healthy: "plants healthy", tooMuch: "too much (very leafy)" };
-      const app = !a ? "first test" : a.gallons === 0 ? "none" : `${esc(a.gallons)} gal on ${esc(a.area_sqft)} sq ft${r.outcome ? "; " + OUT[r.outcome] : ""}`;
+      const dates = (a && a.applications || []).map(x => `${esc(x.gallons)} gal ${esc(x.date)}`).join(", ");
+      const extra = (r.amendmentsSinceLast || []).map(x => SL.AMENDMENTS[x] || x).join(", ");
+      const app = (!a ? "first test" : a.gallons === 0 ? (r.comparison ? "none (no-PPF comparison)" : "none")
+        : `${esc(a.gallons)} gal on ${esc(a.area_sqft)} sq ft${dates ? " (" + dates + ")" : ""}${r.outcome ? "; " + OUT[r.outcome] : ""}`) + (extra ? `; also ${esc(extra)}` : "");
       const note = r.exclude ? "Left out: " + esc(r.excludeReason || "by staff") : r.flags && r.flags.length ? "Not used for tuning: " + esc(r.flags.join("; ")) : "";
       return `<tr${r.exclude || (r.flags && r.flags.length) ? ' class="untested"' : ""}><td>${fmtDate(r.sampleDate)}</td>${COLS.map(([k, , b]) => `<td>${cell(r.values || {}, k, b)}</td>`).join("")}<td>${app}</td><td>${esc(r.notes || "")}${note ? `<br><small>${note}</small>` : ""}<br><small class="muted">id ${esc(r.id)}</small></td></tr>`;
     }).join("");
@@ -57,6 +60,14 @@
     <h2>How far local tuning has got</h2>
     <ul>${nStatus(est.N)}${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
     <p><small>${(DATA.records || []).length} results shared from ${sites.length} sites. Shared results are public. Results with impossible numbers are refused, and big jumps are kept but left out of tuning.</small></p>
+    <h2>For researchers</h2>
+    <p>Every shared result as one spreadsheet (CSV): site profile, sample date and depth, lab or kit method, crop, each PPF application date and amount, other amendments, no-PPF comparison sites, plant outcome and quality flags. Shared results are public and contributors agreed they may be used in DVSA research. <button type="button" class="secondary small" id="csv">Download all shared data (CSV)</button></p>
     <h2>Sites</h2>
     ${sites.length ? `<table class="tox"><tr><th>Site</th><th>Profile</th><th>Tests</th></tr>${sites.map(s => `<tr><td><a href="data.html?site=${encodeURIComponent(s.code)}">${esc(s.name)}</a></td><td>${profile(s)}</td><td>${count(s.code)}</td></tr>`).join("")}</table>` : "<p>No sites yet. Be the first: use the calculator, then tick \"I got good data!\".</p>"}`;
+  document.getElementById("csv").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([SL.toCSV(DATA)], { type: "text/csv" }));
+    a.download = `shared-soil-data-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  });
 })();

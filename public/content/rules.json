@@ -333,5 +333,5 @@
     "pCapScaleMax": 1.5
   },
   "batchShelfLife_days": 180,
-  "expiredBatchStops": true
+  "expiredBatchStops": false
 }
