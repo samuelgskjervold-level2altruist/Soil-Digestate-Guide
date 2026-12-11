@@ -59,10 +59,10 @@
     if (local.N.active && r.nFactor !== 1) used.push(`nitrogen dose ${r.nFactor > 1 ? "raised" : "lowered"} ${Math.round(Math.abs(r.nFactor - 1) * 100)}% (${esc(local.N.source)})`);
     if (local.P.active) used.push(`phosphorus build-up and next-test predictions (${esc(local.P.source)})`);
     const yours = thisSite && [local.N, local.P].some(e => e.active && mine(e.source));
-    if (used.length) return `<div class="databox on"><strong>🌱 Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}:</strong><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
-      ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</div>`;
+    if (used.length) return `<div class="databox on">🌱 <strong>Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}.</strong> <details class="inline"><summary>How</summary><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
+      ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</details></div>`;
     const need = Math.max(0, local.P.needed - local.P.pairs), needN = Math.max(0, local.N.needed - local.N.count);
-    return `<div class="databox"><strong>🌱 This plan uses international averages for now.</strong> Local tuning starts after ${local.P.needed} careful repeat tests with PPF recorded (${local.P.pairs} so far${need ? `, ${need} to go` : ""}) or ${local.N.needed} "how did the plants do" answers (${local.N.count} so far${needN ? `, ${needN} to go` : ""}). Your shared tests count!</div>`;
+    return `<div class="databox">🌱 Using international averages for now. Local tuning starts after ${local.P.needed} repeat tests (${local.P.pairs} so far${need ? `, ${need} to go` : ""}). Share yours below!</div>`;
   }
 
   // Show/hide fields and pick number vs band for each one
@@ -163,6 +163,7 @@
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   });
 
+  window.addEventListener("beforeprint", () => out.querySelectorAll("details").forEach(d => { d.open = true; }));
   let lastSoil = null;
   const Share = window.ShareResults.setup({ form, getSoil: () => lastSoil, kitSlug: kit ? kit.slug : "lab", D, R, DATA, site: thisSite });
 
@@ -180,39 +181,60 @@
     return `<li>Space doses at least ${r.daysBetween} days apart, all before planting. Plan ahead: ${r.applications} doses take about ${(r.applications - 1) * r.daysBetween} days.</li>`;
   }
 
+  function shortTiming(r) {
+    if (!r.isFood) return r.applications === 1 ? "spring or early summer, while it's growing" : `spring and summer, ${r.daysBetween}+ days apart`;
+    if (r.applications === 1) return r.timing === "split" ? "1 to 2 weeks before planting, or beside growing plants" : "1 to 2 weeks before planting";
+    if (r.timing === "split") return `first dose 1 to 2 weeks before planting, then beside the plants every ${r.daysBetween}+ days`;
+    if (r.timing === "preplantOrBetweenRows") return `${r.daysBetween}+ days apart, before planting or between rows`;
+    return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
+  }
+
   function render(r) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
-    const warn = r.warnings.map(w => `<div class="warn">⚠ ${esc(w)}</div>`).join("");
+    const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
     const notes = r.notes.map(n => `<li>${esc(n)}</li>`).join("");
-    let steps;
-    if (r.stopped) steps = `<p class="big"><strong>Do not apply digestate to this bed right now.</strong></p>${stops}`;
-    else if (r.applications === 0) steps = `<p class="big"><strong>No digestate is needed for this bed this season.</strong></p>`;
-    else steps = `
-      <p class="big">Apply <strong>${r.totalDigestate_gal} gal (${r.totalDigestate_L} L)</strong> of digestate in total to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"} (${esc(r.cropLabel)}), in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
+    let headline, steps = "";
+    if (r.stopped) headline = `<div class="plan-card stopped"><p class="big"><strong>Don't apply PPF to this bed right now.</strong></p>${stops}</div>`;
+    else if (r.applications === 0) headline = `<div class="plan-card"><p class="big"><strong>No PPF needed for this bed this season.</strong> The soil already has enough nitrogen.</p></div>`;
+    else {
+      headline = `
+      <div class="plan-card">
+        <p class="big">Apply <strong>${r.totalDigestate_gal} gal</strong> of PPF to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"}, in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
+        <ul class="plan-lines">
+          <li><span>Each dose</span> ${r.perApp_gal} gal PPF + ${r.perAppWater_gal} gal water (1 : ${r.dilutionParts})</li>
+          <li><span>When</span> ${shortTiming(r)}</li>
+          <li><span>Then</span> water it in or rake it in within 1 hour</li>
+          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose</li>` : ""}
+        </ul>
+      </div>`;
+      steps = `
+      <details><summary>Step-by-step instructions</summary>
       <ol class="steps">
-        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of digestate.</li>
-        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part digestate to ${r.dilutionParts} parts water).</li>
+        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF.</li>
+        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part PPF to ${r.dilutionParts} parts water).</li>
         ${timingSteps(r)}
         <li>Water the bed lightly first so the soil is moist. Don't apply on top of straw mulch.</li>
         <li>Pour the mix evenly onto the soil, not on leaves or anything you will eat.</li>
         <li>Within 1 hour, water it in well or rake it into the top few inches of soil, so the nitrogen stays in the soil.</li>
         <li>Skip a dose if heavy rain is forecast within 24 hours.</li>
-        <li>${!r.isFood ? "Keep people and pets off the area until it has been watered in and has dried." : r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep digestate off the edible parts."}</li>
-        <li>Store digestate in a closed container. Wear gloves, and wash hands and produce afterward.</li>
-      </ol>`;
+        <li>${!r.isFood ? "Keep people and pets off the area until it has been watered in and has dried." : r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep PPF off the edible parts."}</li>
+        <li>Store PPF in a closed container. Wear gloves, and wash hands and produce afterward.</li>
+      </ol></details>`;
+    }
     out.innerHTML = `
-      <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your digestate plan"}</h2>
-      ${r.isProvisional ? `<div class="provisional">This plan uses kit bands or missing results, so it leans on the cautious side. Lab results will firm it up. <details><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></div>` : ""}
+      <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your PPF plan"}</h2>
+      ${headline}
       ${warn}
-      ${steps}
+      ${r.isProvisional ? `<p class="provisional-line"><small>Provisional: based on kit colour bands or missing results, so it leans cautious. Lab results will firm it up. <details class="inline"><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></small></p>` : ""}
       ${dataBox(r)}
-      <h3>About your soil</h3>
+      ${steps}
+      <details><summary>About your soil</summary>
       <ul>
         <li><strong>pH:</strong> ${esc(r.pHAdvice)}</li>
         <li><strong>Phosphorus:</strong> ${r.pBand}. <strong>Potassium:</strong> ${r.kBand}. <strong>Microbial biomass:</strong> ${r.mbClass}.</li>
         ${notes}
         ${r.projectedPRise_ppm > 0 || r.projectedKRise_ppm > 0 ? `<li><strong>Next soil test:</strong> this plan should raise soil phosphorus by about ${r.projectedPRise_ppm} ppm and potassium by about ${r.projectedKRise_ppm} ppm (estimate from ${esc(r.projectionSource)}). Test again next year and share it to check!</li>` : ""}
-      </ul>
+      </ul></details>
       <details>
         <summary>Show the math</summary>
         <table>
