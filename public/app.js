@@ -11,6 +11,26 @@
   if (P.title) document.title = P.title;
   document.getElementById("rules-version").textContent = R.version;
 
+  // ---- Shared soil data (learn.js). Missing or broken data file just means "no local data yet". ----
+  const SL = window.SoilLearning;
+  const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [rawData, dataSettings] = await Promise.all([SL.loadData(getJSON, "data/"), getJSON("content/soil-data-settings.json")]);
+  const DATA = SL.applySettings(rawData, dataSettings || {});
+  // Which site? ?site=<code>, or the last site this browser shared for (remembered), or none (?site=none).
+  const siteParam = (new URLSearchParams(location.search).get("site") || "").toLowerCase();
+  let remembered = false;
+  let thisSite = siteParam && siteParam !== "none" ? SL.findSite(DATA, siteParam) : null;
+  if (!siteParam) {
+    try {
+      const mine = JSON.parse(localStorage.getItem("mySoilSites") || "[]").map(x => SL.findSite(DATA, x.code)).filter(Boolean);
+      const kitSlugNow = new URLSearchParams(location.search).get("kit") || "lab";
+      thisSite = mine.find(x => SL.siteTypesForKit(kitSlugNow).includes(x.siteType || "communityGarden")) || null;
+      remembered = !!thisSite;
+    } catch {}
+  }
+  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
+  const siteTests = thisSite ? SL.siteRecords(DATA, thisSite.code).length : 0;
+
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
   const addOpt = (sel, value, text, selected) => { const o = document.createElement("option"); o.value = value; o.textContent = text; o.selected = !!selected; sel.appendChild(o); };
@@ -22,6 +42,28 @@
   document.getElementById("kit-box").innerHTML = kit
     ? `<strong>${esc(kit.name)}</strong> · <a href="kits.html">change kit</a>${kit.note ? `<br><small>${esc(kit.note)}</small>` : ""}`
     : `Using lab results. Have a kit instead? <a href="kits.html">Choose your kit</a> to see only the boxes it fills in.`;
+  if (thisSite) {
+    const here = new URLSearchParams(location.search); here.set("site", "none");
+    document.getElementById("kit-box").insertAdjacentHTML("beforeend",
+      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.soilType && SL.SOIL_TYPES[thisSite.soilType] ? " · " + esc(thisSite.soilType) + " soil" : ""} · ${siteTests} shared test${siteTests === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">history</a>${remembered ? ` · <small>remembered from your last share, <a href="?${here}">not this site?</a></small>` : ""}`);
+  }
+  // Community counter (a little friendly competition)
+  const nResults = (DATA.records || []).length, nSites = (DATA.sites || []).length;
+  document.getElementById("kit-box").insertAdjacentHTML("afterend",
+    `<p class="counter">🌱 <strong>${nResults}</strong> soil test${nResults === 1 ? "" : "s"} shared from <strong>${nSites}</strong> site${nSites === 1 ? "" : "s"} so far${thisSite ? ` · <strong>${siteTests}</strong> from ${esc(thisSite.name)}` : ""}. <a href="data.html">See them all</a></p>`);
+
+  // "Is shared data shaping this plan?" box, shown on every result.
+  function dataBox(r) {
+    const used = [];
+    const mine = src => /at this site/.test(src);
+    if (local.N.active && r.nFactor !== 1) used.push(`nitrogen dose ${r.nFactor > 1 ? "raised" : "lowered"} ${Math.round(Math.abs(r.nFactor - 1) * 100)}% (${esc(local.N.source)})`);
+    if (local.P.active) used.push(`phosphorus build-up and next-test predictions (${esc(local.P.source)})`);
+    const yours = thisSite && [local.N, local.P].some(e => e.active && mine(e.source));
+    if (used.length) return `<div class="databox on">🌱 <strong>Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}.</strong> <details class="inline"><summary>How</summary><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
+      ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</details></div>`;
+    const need = Math.max(0, local.P.needed - local.P.pairs), needN = Math.max(0, local.N.needed - local.N.count);
+    return `<div class="databox">🌱 Using international averages for now. Local tuning starts after ${local.P.needed} repeat tests (${local.P.pairs} so far${need ? `, ${need} to go` : ""}). Share yours below!</div>`;
+  }
 
   // Show/hide fields and pick number vs band for each one
   document.querySelectorAll(".field").forEach(div => {
@@ -78,6 +120,17 @@
        <dt>Pathogen status</dt><dd>${esc(classLabel[D.pathogenClass] || D.pathogenClass)}</dd>
      </dl>`;
 
+  // ---- Which PPF batch? (batch library = every posted safety test) ----
+  const STATUS_TEXT = { ok: "OK to use", fail: "DO NOT USE: above a safety limit", expired: R.expiredBatchStops === false ? "past use-by date: flowers, lawns, paths only" : "DO NOT USE: past use-by date", untested: "not tested yet" };
+  const batches = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")))
+    .map(x => ({ s: x, st: DigestateCalc.batchStatus(x, R, new Date().toISOString().slice(0, 10)) }));
+  const wantBatch = new URLSearchParams(location.search).get("batch") || "";
+  document.getElementById("digestate-info").insertAdjacentHTML("afterbegin", batches.length ? `
+    <label>Which PPF batch do you have? <small>The batch name and date are on the container label. <a href="batches.html">Look it up in the batch library</a>.</small>
+      <select name="batchKey" id="batchKey"><option value="">I don't know</option>${batches.map(({ s: x, st }) =>
+        `<option value="${esc(st.key)}"${st.key === wantBatch ? " selected" : ""}>${esc(x.batchName || "Unnamed batch")} · sampled ${esc(String(x.sampleDate).slice(0, 10))} · ${STATUS_TEXT[st.status]}</option>`).join("")}</select>
+    </label>` : "");
+
   document.getElementById("fill-example").addEventListener("click", e => {
     e.preventDefault();
     const ex = { pH: 6.5, nitrateN_ppm: 10, p_ppm: 30, k_ppm: 200, om_pct: 4, soilECe: 0.6, co2Burst_ppm: 60, microbialBiomass: 250, lead_ppm: 80, arsenic_ppm: 10 };
@@ -102,11 +155,17 @@
       p_band: band("p_band"), k_band: band("k_band"), om_band: band("om_band"), lead_band: band("lead_band"),
       co2Burst_ppm: num("co2Burst_ppm"), microbialBiomass: num("microbialBiomass"),
       soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm"),
+      batchKey: form.elements.batchKey ? form.elements.batchKey.value : "",
       location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
-    try { render(DigestateCalc.calculate(soil, D, R, T)); }
+    lastSoil = soil;
+    try { render(DigestateCalc.calculate(soil, D, R, T, local)); Share.show(); }
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   });
+
+  window.addEventListener("beforeprint", () => out.querySelectorAll("details").forEach(d => { d.open = true; }));
+  let lastSoil = null;
+  const Share = window.ShareResults.setup({ form, getSoil: () => lastSoil, kitSlug: kit ? kit.slug : "lab", D, R, DATA, site: thisSite });
 
   function timingSteps(r) {
     if (!r.isFood) {
@@ -122,43 +181,67 @@
     return `<li>Space doses at least ${r.daysBetween} days apart, all before planting. Plan ahead: ${r.applications} doses take about ${(r.applications - 1) * r.daysBetween} days.</li>`;
   }
 
+  function shortTiming(r) {
+    if (!r.isFood) return r.applications === 1 ? "spring or early summer, while it's growing" : `spring and summer, ${r.daysBetween}+ days apart`;
+    if (r.applications === 1) return r.timing === "split" ? "1 to 2 weeks before planting, or beside growing plants" : "1 to 2 weeks before planting";
+    if (r.timing === "split") return `first dose 1 to 2 weeks before planting, then beside the plants every ${r.daysBetween}+ days`;
+    if (r.timing === "preplantOrBetweenRows") return `${r.daysBetween}+ days apart, before planting or between rows`;
+    return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
+  }
+
   function render(r) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
-    const warn = r.warnings.map(w => `<div class="warn">⚠ ${esc(w)}</div>`).join("");
+    const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
     const notes = r.notes.map(n => `<li>${esc(n)}</li>`).join("");
-    let steps;
-    if (r.stopped) steps = `<p class="big"><strong>Do not apply digestate to this bed right now.</strong></p>${stops}`;
-    else if (r.applications === 0) steps = `<p class="big"><strong>No digestate is needed for this bed this season.</strong></p>`;
-    else steps = `
-      <p class="big">Apply <strong>${r.totalDigestate_gal} gal (${r.totalDigestate_L} L)</strong> of digestate in total to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"} (${esc(r.cropLabel)}), in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
+    let headline, steps = "";
+    if (r.stopped) headline = `<div class="plan-card stopped"><p class="big"><strong>Don't apply PPF to this bed right now.</strong></p>${stops}</div>`;
+    else if (r.applications === 0) headline = `<div class="plan-card"><p class="big"><strong>No PPF needed for this bed this season.</strong> The soil already has enough nitrogen.</p></div>`;
+    else {
+      headline = `
+      <div class="plan-card">
+        <p class="big">Apply <strong>${r.totalDigestate_gal} gal</strong> of PPF to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"}, in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
+        <ul class="plan-lines">
+          <li><span>Each dose</span> ${r.perApp_gal} gal PPF + ${r.perAppWater_gal} gal water (1 : ${r.dilutionParts})</li>
+          <li><span>When</span> ${shortTiming(r)}</li>
+          <li><span>Then</span> water it in or rake it in within 1 hour</li>
+          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose</li>` : ""}
+        </ul>
+      </div>`;
+      steps = `
+      <details><summary>Step-by-step instructions</summary>
       <ol class="steps">
-        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of digestate.</li>
-        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part digestate to ${r.dilutionParts} parts water).</li>
+        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF.</li>
+        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part PPF to ${r.dilutionParts} parts water).</li>
         ${timingSteps(r)}
         <li>Water the bed lightly first so the soil is moist. Don't apply on top of straw mulch.</li>
         <li>Pour the mix evenly onto the soil, not on leaves or anything you will eat.</li>
         <li>Within 1 hour, water it in well or rake it into the top few inches of soil, so the nitrogen stays in the soil.</li>
         <li>Skip a dose if heavy rain is forecast within 24 hours.</li>
-        <li>${!r.isFood ? "Keep people and pets off the area until it has been watered in and has dried." : r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep digestate off the edible parts."}</li>
-        <li>Store digestate in a closed container. Wear gloves, and wash hands and produce afterward.</li>
-      </ol>`;
+        <li>${!r.isFood ? "Keep people and pets off the area until it has been watered in and has dried." : r.harvestDays > 0 ? `Wait at least <strong>${r.harvestDays} days</strong> after the last dose before harvesting.` : "No waiting period is required before harvest, but keep PPF off the edible parts."}</li>
+        <li>Store PPF in a closed container. Wear gloves, and wash hands and produce afterward.</li>
+      </ol></details>`;
+    }
     out.innerHTML = `
-      <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your digestate plan"}</h2>
-      ${r.isProvisional ? `<div class="provisional">This plan uses kit bands or missing results, so it leans on the cautious side. Lab results will firm it up. <details><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></div>` : ""}
+      <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your PPF plan"}</h2>
+      ${headline}
       ${warn}
+      ${r.isProvisional ? `<p class="provisional-line"><small>Provisional: based on kit colour bands or missing results, so it leans cautious. Lab results will firm it up. <details class="inline"><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></small></p>` : ""}
+      ${dataBox(r)}
       ${steps}
-      <h3>About your soil</h3>
+      <details><summary>About your soil</summary>
       <ul>
         <li><strong>pH:</strong> ${esc(r.pHAdvice)}</li>
         <li><strong>Phosphorus:</strong> ${r.pBand}. <strong>Potassium:</strong> ${r.kBand}. <strong>Microbial biomass:</strong> ${r.mbClass}.</li>
         ${notes}
-      </ul>
+        ${r.projectedPRise_ppm > 0 || r.projectedKRise_ppm > 0 ? `<li><strong>Next soil test:</strong> this plan should raise soil phosphorus by about ${r.projectedPRise_ppm} ppm and potassium by about ${r.projectedKRise_ppm} ppm (estimate from ${esc(r.projectionSource)}). Test again next year and share it to check!</li>` : ""}
+      </ul></details>
       <details>
         <summary>Show the math</summary>
         <table>
           <tr><td>Crop nitrogen need (${esc(r.cropGroup)} feeder)</td><td>${r.need_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Minus nitrate already in soil</td><td>${r.nitrateCredit_lb100}</td></tr>
           <tr><td>Minus N the soil will release (from ${r.bioCreditFrom})</td><td>${r.bioCredit_lb100}</td></tr>
+          ${r.nFactor !== 1 ? `<tr><td>Local tuning from growers' results (${esc(r.nSource)})</td><td>× ${r.nFactor}</td></tr>` : ""}
           <tr><td>N still needed</td><td>${r.netN_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Plant-available N in digestate with your method (keeps ${Math.round(r.methodR * 100)}% of ammonium)</td><td>${r.pan_gPerL} g/L</td></tr>
           <tr><td>Dose set by</td><td>${esc(r.limitedBy)}</td></tr>

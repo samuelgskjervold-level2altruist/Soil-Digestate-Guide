@@ -313,5 +313,25 @@
       "high": 4
     }
   },
-  "unknownSaltsRateFactor": 0.75
+  "unknownSaltsRateFactor": 0.75,
+  "learning": {
+    "enabled": true,
+    "minPairsToStart": 5,
+    "minPairsForSite": 2,
+    "priorStrength": 10,
+    "minDaysBetweenTests": 60,
+    "maxDaysBetweenTests": 730,
+    "minP2O5Applied_lb100": 0.02,
+    "minK2OApplied_lb100": 0.02,
+    "pResponse_ppmPerLb_per100sqft": 24.2,
+    "kResponse_ppmPerLb_per100sqft": 54.4,
+    "minOutcomesToStart": 5,
+    "minOutcomesForSite": 2,
+    "nAdjustMax": 0.3,
+    "highResidualNitrate_ppm": 25,
+    "pCapScaleMin": 0.67,
+    "pCapScaleMax": 1.5
+  },
+  "batchShelfLife_days": 180,
+  "expiredBatchStops": false
 }

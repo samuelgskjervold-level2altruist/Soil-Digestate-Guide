@@ -17,6 +17,9 @@ A website with a home page (general information on digestate, podcast and papers
 | Pages | `index.html` + `home.js` (home), `kits.html` + `kits.js`, `calculator.html` + `app.js`, shared `site.js` | (code) |
 | Colors and fonts (rebrand here) | `public/theme.css` | (code) |
 | Layout styles | `public/style.css` | (code) |
+| Shared soil data (from "I got good data!") | `public/data/soil-records.json` | (written by the site) |
+| PPF batch library | `public/batches.html` + `batches.js` (reads `toxscreens.json`) | PPF safety test results |
+| Shared soil data staff controls | `public/content/soil-data-settings.json` | Shared soil data (staff controls) |
 | Form definitions | `.pages.yml` | (config) |
 
 There is no build step and no dependencies. Vercel serves the `public/` folder as-is.
@@ -30,6 +33,32 @@ It needs two Vercel environment variables (Project → Settings → Environment 
 
 Optional: `GITHUB_REPO` (owner/name; otherwise Vercel's linked repo is used) and `GITHUB_BRANCH` (default main). Until both required values exist the page says it is not switched on. Pages CMS stays available as a backup editor.
 
+## Shared soil data ("I got good data!")
+After a calculation, anyone can tick **"I got good data! Use my soil results to improve digestate rates in my area"** and share that soil test. Results are saved to `public/data/soil-records.json` by `api/share-results.js`, which commits to GitHub with the same `GITHUB_TOKEN` as the staff page (no password, no new account). Shared results are public on the site; the form asks for no personal details and refuses street addresses, phone numbers and emails in site names.
+
+- **Site profiles.** A site is one garden, garden bed or farm (lawns and yards are left out of sharing on purpose). Kits decide the list: the farm kit shares into **commercial farms**; the garden and same-day kits into **community and personal gardens**; lab results (no kit) can use either. Sharers search the list by name ("Sam's Garden", "Sasha's Garden") or add a new site with a public display name, optional neighborhood, their own soil-type estimate (sandy / loamy / clay / not sure, with a squeeze-test hint), how it's grown and its history. Each site has a code, a history page (`data.html?site=<code>`) and its own calculator (`calculator.html?site=<code>`), tuned by its own history.
+- **Research-ready records.** Each result stores: sample date and depth, method (`lab`, `kit` or `mixed`, from whether colour bands were used), kit, crop, every PPF application since the last test (date + gallons, plus area and the batch's N/P/K), other amendments (compost, manure, other fertilizer, lime), a **no-PPF comparison** flag for sites left untreated on purpose, the plant outcome, sampling-quality answers, flags, and the sharer's consent ("public on this website and may be used in DVSA research and publications"; required). `data.html` has **Download all shared data (CSV)**, one row per result (`SoilLearning.toCSV`). The same CSV is live at `/data/soil-data.csv` (`api/soil-data.js`, via a rewrite in `vercel.json`), so a Google Sheet can stay current with `=IMPORTDATA("https://the-soil-digestate-guide.vercel.app/data/soil-data.csv")` in cell A1 (Google refreshes it about every hour).
+- **Counters and "is shared data shaping this plan?"** The calculator shows community totals (results, sites, this site's tests). Every plan has a box saying whether shared data changed it, which parts and from whose results (including the site's own history), or how many more results are needed before tuning starts. After sharing, people see "test #N at your site" and how many more until their site gets its own tuning. The calculator remembers the last site this browser shared for (`?site=none` turns that off).
+- **Junk and spam protection.** Hidden robot-trap box; a signed ticket (form open 4 s to 12 h); at most 40 shares a day, 3 per site a day, 10 new sites a day; every number must be in a believable range (`public/learn.js`, `PLAUSIBLE`); one result per site per sample date; big jumps since the last test (pH > 1.5, P > 80 ppm, K > 300 ppm, OM > 4 %) are kept but flagged and not used.
+- **Staff controls** (Pages CMS form "Shared soil data (staff controls)", file `public/content/soil-data-settings.json`): untick *Sharing is open* to pause new shares; add a result's id (shown on the site history page) to *Results left out* to drop it from tuning.
+
+### How the tuning works (`public/learn.js`)
+Everything starts from international averages and changes nothing until there is enough local data. Each tuned number is a cautious weighted average, `weight = n / (n + k)`, with `k` = `priorStrength` (10), raised when results disagree. It is worked out in three steps: all shared results, then sites with the same soil type, then this one site (each step needs its own minimum).
+
+| What is tuned | Evidence | Starts after | Effect (both directions) |
+|---|---|---|---|
+| Nitrogen dose | "How did the plants do on that digestate?" (hungry / healthy / too much), plus late-season (Aug to Nov) nitrate above 25 ppm counting as "too much" | 5 answers (2 for a site's own) | Up or down by at most `nAdjustMax` (30 %) |
+| P cap on P-rich soils | Soil P change between careful repeat tests, per lb P2O5 applied | 5 test pairs (2 for a site's own) | Cap scales 0.67x to 1.5x; medium-P beds are kept from crossing "excessive" |
+| Predicted P and K rise | Same test pairs | same | Shown on every plan |
+
+Never changed by tuning: lead, arsenic, digestate metals and bacteria, salts, season, the yearly total-N cap, per-dose limits, the P "stop" level. Turn tuning off with `rules.learning.enabled = false`. Starting values are derived from ~18 lb P2O5 and ~8 lb K2O per acre per ppm of soil test.
+
+### When the data file gets big
+Each result is about 0.6 KB and each site profile about 0.25 KB, so 10,000 results is about 6 MB. When `soil-records.json` passes about 5 MB, move older results to an archive file (for example `public/data/soil-records-2027.json`, same `{ "sites": [], "records": [] }` shape) and list it in the main file as `"archives": ["soil-records-2027.json"]`. The pages and the share function already read archives. Each share triggers a Vercel redeploy (about 1 to 2 minutes before it shows).
+
+## PPF batch library (`batches.html`)
+Every posted safety test is a batch. The library is searchable by batch name, lab or date and shows each batch's use-by date and status: OK to use, Do not use (above a safety limit), Past its use-by date (flowers, lawns or paths only), or Not tested yet. The use-by date is the `useBy` field (staff page or Pages CMS) or, if empty, the sample date plus `rules.batchShelfLife_days` (180, a guess). The calculator asks which batch the grower has; a failed batch stops the plan; an expired batch gives a warning to use it only on flowers, lawns or paths (`rules.expiredBatchStops`: false, Samuel's choice; set true to stop instead).
+
 ## Editing content
 **With forms (recommended):** go to https://app.pagescms.org, sign in with GitHub, open this repository, pick a form, change values and Save. Pages CMS commits the change to GitHub, and Vercel republishes in under a minute.
 
@@ -38,7 +67,7 @@ Optional: `GITHUB_REPO` (owner/name; otherwise Vercel's linked repo is used) and
 ## Local preview and tests
 ```
 python3 -m http.server 3000 -d public   # preview at http://localhost:3000
-node test/calc.test.js
+npm test   # or: node test/calc.test.js, node test/staff-upload.test.js, node test/learning.test.js
 ```
 
 ## Kits and the calculator

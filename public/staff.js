@@ -82,7 +82,7 @@
     const metals = {};
     document.querySelectorAll("[data-metal]").forEach(i => { if (i.value.trim()) metals[i.dataset.metal] = clean(i.value); });
     return {
-      sampleDate: $("sampleDate").value, batchName: $("batchName").value.trim(), lab: $("lab").value.trim(),
+      sampleDate: $("sampleDate").value, batchName: $("batchName").value.trim(), useBy: $("useBy").value, lab: $("lab").value.trim(),
       ecoli: clean($("ecoli").value), salmonella: (document.querySelector('input[name="salmonella"]:checked') || {}).value || "notTested",
       metals, notes: $("notes").value.trim(),
     };
@@ -116,6 +116,7 @@
         <li><strong>PDF:</strong> ${esc(pdfFile.name)}</li>
         <li><strong>Sample date:</strong> ${esc(new Date(d.sampleDate + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }))}</li>
         ${d.batchName ? `<li><strong>Batch:</strong> ${esc(d.batchName)}</li>` : ""}
+        ${d.useBy ? `<li><strong>Use by:</strong> ${esc(d.useBy)}</li>` : ""}
         ${d.lab ? `<li><strong>Lab:</strong> ${esc(d.lab)}</li>` : ""}
         <li><strong>Numbers:</strong> ${nums || "none"}</li>
         ${d.notes ? `<li><strong>Note:</strong> ${esc(d.notes)}</li>` : ""}
