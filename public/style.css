@@ -172,3 +172,15 @@ details.inline summary { display:inline; cursor:pointer; color:var(--green); }
 .share-more { margin:.6rem 0; }
 .share-more summary { cursor:pointer; color:var(--green); font-weight:600; }
 .share .ack { margin:.8rem 0 .3rem; }
+.share-why { margin:.2rem 0 .6rem; }
+@media print { .status-box { display:none; } }
+.share [hidden] { display:none !important; }
+/* Light "loading tip" box above each plan */
+.tip-box { background:#f6f8f4; border-left:4px solid var(--green); border-radius:6px; padding:.6rem .9rem; margin:0 0 1rem; font-size:.95rem; }
+.tip-box p { margin:.25rem 0; }
+.tip-box.bad { border-left-color:#b3261e; background:#fdecea; }
+.tip-box .tip span { font-weight:700; color:var(--green); margin-right:.3rem; }
+.tip-box .tip-community { color:#666; font-size:.85rem; }
+.tip-bar { height:6px; background:#dfe6dc; border-radius:3px; overflow:hidden; margin:.35rem 0 .5rem; max-width:240px; }
+.tip-bar span { display:block; height:100%; background:var(--green); }
+@media print { .tip-box { display:none; } }

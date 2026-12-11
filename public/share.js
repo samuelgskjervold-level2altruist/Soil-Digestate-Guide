@@ -1,4 +1,5 @@
-/* "I got good data!" panel on the calculator page. Sends one soil test to /api/share-results.
+/* "Track this site over time" box inside the calculator form (step 5, just above the Generate button).
+ * When it is ticked, pressing Generate saves the soil test to /api/share-results, then shows the plan.
  * Shared results are public on the site (site profile, soil numbers), so no personal details are asked for.
  * A "site" is one garden, garden bed or farm (no lawns), with its own profile and testing history.
  * Farm kits share into the list of farms; garden kits into community and personal gardens. */
@@ -15,7 +16,7 @@ window.ShareResults = (function () {
     let ticket = "";
     const SL = window.SoilLearning;
     const types = SL.siteTypesForKit(kitSlug);
-    if (!types.length) return { show() {} }; // lawn kit: yards are left out of shared data
+    if (!types.length) { box.hidden = true; return { available: false, enabled: () => false, saved: () => null, focus() {} }; } // lawn kit: yards are left out of shared data
     const radios = (name, obj, checked) => Object.entries(obj).map(([v, t]) => `<label class="radio"><input type="radio" name="${name}" value="${v}"${v === checked ? " checked" : ""}> ${esc(t)}</label>`).join("");
     const typeLabels = Object.fromEntries(types.map(t => [t, SL.SITE_TYPES[t]]));
     const listSites = (DATA.sites || []).filter(s => types.includes(s.siteType || "communityGarden"));
@@ -25,9 +26,11 @@ window.ShareResults = (function () {
     const listName = types.length === 1 && types[0] === "farm" ? "farms" : types.includes("farm") ? "gardens and farms" : "gardens";
 
     box.innerHTML = `
-      <h2>I got good data!</h2>
-      <label class="check share-toggle"><input type="checkbox" id="share-on"> Share my data to improve predictions in my area and at my site</label>
-      <form id="share-form" hidden novalidate>
+      <legend>5. Track this site over time (optional)</legend>
+      <p class="share-why"><small>Testing the same garden or farm again later? Save each test under the site's name. After a few tests the calculator learns how <em>your</em> soil responds to PPF and tailors the advice to it.</small></p>
+      <label class="check share-toggle"><input type="checkbox" id="share-on"${preset ? " checked" : ""}> Save these results to my ${listName === "farms" ? "farm" : "garden or farm"} when I get my instructions</label>
+      <p id="share-saved" class="picked" hidden></p>
+      <div id="share-form" hidden>
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="siteCode" value="${esc(preset ? preset.code : "")}">
         <input type="hidden" name="siteKind" value="${preset || listSites.length ? "old" : "new"}">
@@ -64,14 +67,14 @@ window.ShareResults = (function () {
           <div class="share-q"><strong>Also added since the last test:</strong> <div class="inline-radios">${Object.entries(SL.AMENDMENTS).map(([v, t]) => `<label class="check"><input type="checkbox" name="amend" value="${v}"> ${esc(t.replace(/ \(.*\)/, ""))}</label>`).join("")}</div></div>
           <label>Neighborhood <input type="text" name="neighborhood" maxlength="40" placeholder="e.g. South Park"></label>
           <label>How is it grown? <select name="setting">${Object.entries(SL.SETTINGS).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select></label>
-          <label>Anything unusual? <input type="text" name="notes" maxlength="300" placeholder="e.g. flooded in March"></label>
+          <label>Anything unusual? <input type="text" name="sampleNotes" maxlength="300" placeholder="e.g. flooded in March"></label>
         </details>
-        <p class="ack"><small>By sharing, you confirm you followed the kit steps (soil mixed from several spots, same spots and depth as last time) and agree that these results and the site name are public on this website and may be used in DVSA research. No personal details are collected.</small></p>
-        <button type="submit" id="share-button">Agree and share</button>
+        <p class="ack"><small>By saving, you confirm you followed the kit steps (soil mixed from several spots, same spots and depth as last time) and agree that these results and the site name are public on this website and may be used in DVSA research. No personal details are collected.</small></p>
         <p id="share-msg" aria-live="polite"></p>
-      </form>`;
+      </div>`;
 
     const f = box.querySelector("#share-form");
+    f.elements = new Proxy({}, { get: (_, n) => f.querySelector(`[name="${n}"]`) }); // same field lookups as a form
     const msg = box.querySelector("#share-msg");
     const pick = s => { f.elements.siteCode.value = s.code; box.querySelector("#site-picked").innerHTML = `Selected: <strong>${esc(s.name)}</strong> <small>(${count(s.code)} tests so far)</small>`; };
     const drawList = () => {
@@ -83,6 +86,7 @@ window.ShareResults = (function () {
     const setKind = k => { f.elements.siteKind.value = k; sync(); };
     box.querySelector("#site-list").addEventListener("click", e => { const b = e.target.closest("button[data-code]"); if (b) pick(listSites.find(s => s.code === b.dataset.code)); });
     box.querySelector("#site-search").addEventListener("input", drawList);
+    box.querySelector("#site-search").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); }); // don't submit the whole form
     box.querySelector("#go-new").addEventListener("click", () => setKind("new"));
     if (box.querySelector("#go-old")) box.querySelector("#go-old").addEventListener("click", () => setKind("old"));
     drawList();
@@ -98,26 +102,30 @@ window.ShareResults = (function () {
       box.querySelector("#share-applied").hidden = f.querySelector("input[name=appliedKind]:checked").value !== "some";
     }
     f.addEventListener("change", sync); sync();
-    box.querySelector("#share-on").addEventListener("change", e => {
-      f.hidden = !e.target.checked;
-      if (e.target.checked && !ticket) fetch(API).then(r => r.json()).then(s => {
-        ticket = s.ticket || "";
-        if (!s.ready) msg.innerHTML = `<span class="error">Sharing is not switched on yet on this website.</span>`;
-      }).catch(() => {});
-      if (e.target.checked && !f.elements.appliedArea.value) f.elements.appliedArea.value = form.elements.area_sqft.value;
-    });
+    const toggle = box.querySelector("#share-on");
+    const getTicket = () => { if (!ticket) fetch(API).then(r => r.json()).then(s => {
+      ticket = s.ticket || "";
+      if (!s.ready) msg.innerHTML = `<span class="error">Saving results is not switched on yet on this website.</span>`;
+    }).catch(() => {}); };
+    const button = form.querySelector("button[type=submit]");
+    const onToggle = () => {
+      f.hidden = !toggle.checked;
+      button.textContent = toggle.checked ? "Save my results and get instructions" : "Get application instructions";
+      if (toggle.checked) { getTicket(); if (!f.elements.appliedArea.value) f.elements.appliedArea.value = form.elements.area_sqft.value; }
+    };
+    toggle.addEventListener("change", onToggle); onToggle();
+    box.hidden = false;
+    let saved = null; // { site, n } once this page has saved a test
 
-    f.addEventListener("submit", async e => {
-      e.preventDefault();
-      const soil = getSoil();
-      if (!soil) { msg.innerHTML = `<span class="error">Press "Get application instructions" first.</span>`; return; }
+    // Reads the box. Returns { body } ready to send, or { error } to show the person.
+    function collect(soil) {
       const values = {};
       for (const k of KEYS) if (soil[k] !== null && soil[k] !== undefined && soil[k] !== "") values[k] = soil[k];
       const kind = f.elements.siteKind.value;
       const first = kind === "new";
       const ak = f.querySelector("input[name=appliedKind]:checked").value;
       const body = {
-        ticket, website: f.elements.website.value, consent: true, // pressing "Agree and share" is the one acknowledgment
+        ticket, website: f.elements.website.value, consent: true, // ticking the box and pressing the button is the one acknowledgment
         siteCode: first ? "" : f.elements.siteCode.value.trim(),
         siteName: first ? f.elements.siteName.value.trim() : "",
         profile: first ? {
@@ -128,7 +136,7 @@ window.ShareResults = (function () {
         } : null,
         sampleDate: f.elements.sampleDate.value || today(), kit: kitSlug, crop: soil.crop, values,
         quality: { followedInstructions: true, mixedSpots: true, sameSpotsAndDepth: !first && !f.elements.differentSpots.checked },
-        notes: f.elements.notes.value,
+        notes: f.elements.sampleNotes.value,
       };
       if (!first) {
         body.amendmentsSinceLast = [...f.querySelectorAll("input[name=amend]:checked")].map(x => x.value);
@@ -136,41 +144,59 @@ window.ShareResults = (function () {
         if (ak === "none") { body.appliedSinceLast = { gallons: 0, area_sqft: area }; body.comparison = true; }
         else {
           const applications = [...box.querySelectorAll(".app-row")].map(r => ({ date: r.querySelector(".app-date").value, gallons: r.querySelector(".app-gal").value })).filter(x => x.date || x.gallons);
-          if (!applications.length || applications.some(x => !x.date || !(Number(x.gallons) > 0))) { msg.innerHTML = `<span class="error">Give the date and gallons for each PPF application (or choose "No PPF").</span>`; return; }
+          if (!applications.length || applications.some(x => !x.date || !(Number(x.gallons) > 0))) return { error: `In step 5, give the date and gallons for each PPF application since your last test (or choose "No PPF").` };
           body.appliedSinceLast = { applications, area_sqft: area, digestate: D };
           body.outcome = f.elements.outcome.value;
         }
       }
-      if (!first && !body.siteCode) { msg.innerHTML = `<span class="error">Pick your site from the list, or add it.</span>`; return; }
-      if (first && body.siteName.length < 3) { msg.innerHTML = `<span class="error">Please give your site a name.</span>`; return; }
+      if (!first && !body.siteCode) return { error: "In step 5, pick your site from the list, or add it." };
+      if (first && body.siteName.length < 3) return { error: "In step 5, please give your site a name (for example Sam's Garden)." };
+      return { body };
+    }
 
-      const btn = box.querySelector("#share-button");
-      btn.disabled = true; msg.textContent = "Sharing…";
+    // What the website will store, worked out here first so the plan can already learn from this test.
+    function pendingRecord(body) {
+      const ap = body.appliedSinceLast;
+      const rec = { id: "pending", site: body.siteCode, sampleDate: body.sampleDate, values: SL.cleanValues(body.values).values, quality: { followedInstructions: true, mixedSpots: true, ...body.quality } };
+      if (ap) rec.appliedSinceLast = { ...ap, gallons: ap.applications ? ap.applications.reduce((t, x) => t + Number(x.gallons), 0) : ap.gallons };
+      if (body.outcome) rec.outcome = body.outcome;
+      const prev = SL.previousAtSite(DATA, rec);
+      const flags = SL.jumpFlags(prev, rec);
+      if (flags.length) rec.flags = flags;
+      return rec;
+    }
+
+    // Sends it. Returns the website's reply; on success the new site/record are added to DATA so the plan can use them.
+    async function send(body) {
+      msg.textContent = "Saving…";
       let data;
       try {
         const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         data = await r.json().catch(() => ({ ok: false, message: "The website did not answer properly. Please try again later." }));
       } catch { data = { ok: false, message: "Could not reach the website. Check your internet connection and try again." }; }
-      btn.disabled = false;
-      if (!data.ok) { msg.innerHTML = `<span class="error">${esc(data.message)}</span>`; return; }
-      if (data.ignored) { f.hidden = true; return; }
+      if (!data.ok) { msg.innerHTML = `<span class="error">${esc(data.message)}</span>`; return data; }
+      msg.textContent = "";
+      if (data.ignored) return data;
+      if (!(DATA.sites || []).some(s => s.code === data.site.code)) (DATA.sites = DATA.sites || []).push(data.site);
+      (DATA.records = DATA.records || []).push(data.record);
       remember(data.site);
-      const link = `data.html?site=${encodeURIComponent(data.site.code)}`;
-      f.hidden = true;
-      box.querySelector("#share-on").closest("label").hidden = true;
-      box.insertAdjacentHTML("beforeend", `
-        <div class="share-done">
-          <p class="big">Thank you! Your results are saved.</p>
-          ${(() => { const n = count(data.site.code) + 1, need = Math.max(0, ((R.learning || {}).minPairsForSite || 2) + 1 - n);
-            return `<p class="counter">🌱 That's test <strong>#${n}</strong> at ${esc(data.site.name)}, and result <strong>#${(DATA.records || []).length + 1}</strong> for the whole community.
-            ${need ? `${need} more careful test${need === 1 ? "" : "s"} with PPF recorded and this site starts getting its own tuning.` : "Your site's own history now counts toward its recommendations."}</p>`; })()}
-          <p>Your site code is <strong class="code">${esc(data.site.code)}</strong>. Write it down (or on your kit) and use it every time you test this soil.</p>
-          ${data.record.flags && data.record.flags.length ? `<p class="warn">Some numbers changed a lot since the last test here, so this result is kept but not used for tuning: ${esc(data.record.flags.join("; "))}. Retesting is a great way to check!</p>` : ""}
-          <p><a href="${link}">See this site's history</a> (new results appear within about 2 minutes) · <a href="calculator.html?site=${encodeURIComponent(data.site.code)}${kitSlug !== "lab" ? "&kit=" + encodeURIComponent(kitSlug) : ""}">bookmark this site's calculator</a></p>
-        </div>`);
-    });
+      saved = { site: data.site, n: count(data.site.code), sampleDate: data.record.sampleDate };
+      toggle.checked = false; onToggle();
+      toggle.closest("label").hidden = true;
+      const saidEl = box.querySelector("#share-saved");
+      saidEl.hidden = false;
+      saidEl.innerHTML = `✓ Saved as test <strong>#${saved.n}</strong> at <strong>${esc(data.site.name)}</strong> (site code <span class="code">${esc(data.site.code)}</span>). To save a different test, reload the page.`;
+      return data;
+    }
 
-    return { show() { box.hidden = false; } };
+    return {
+      available: true,
+      enabled: () => toggle.checked && !saved,
+      saved: () => saved,
+      collect, send, pendingRecord,
+      say(text) { msg.innerHTML = `<span class="error">${esc(text)}</span>`; msg.scrollIntoView({ behavior: "smooth", block: "center" }); },
+      focus() { toggle.checked = true; onToggle(); box.scrollIntoView({ behavior: "smooth", block: "start" }); },
+    };
   }
   return { setup };
 })();

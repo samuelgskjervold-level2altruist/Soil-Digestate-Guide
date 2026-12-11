@@ -250,6 +250,10 @@ content:
   - name: footer
     label: Footer text
     type: text
+  - name: tips
+    label: '"Did you know?" soil tips shown above each plan (one picked at random)'
+    type: text
+    list: true
 - name: rules
   label: Application rules (advanced)
   type: file
@@ -714,6 +718,18 @@ content:
       type: number
     - name: pCapScaleMax
       label: Phosphorus cap can grow to this share of normal (P-rich soils)
+      type: number
+    - name: nBaseFactor
+      label: 'Nitrogen baseline for everyone (1 = no change). Adopt the model check''s suggestion here; allowed 0.7 to 1.3'
+      type: number
+    - name: auditEvery
+      label: Public model check every this many shared tests
+      type: number
+    - name: auditMinPairs
+      label: Comparisons needed before a model check suggests a change
+      type: number
+    - name: auditMaxStep
+      label: Most one model check can suggest changing a value (0.25 = 25%)
       type: number
 - name: home
   label: Home page

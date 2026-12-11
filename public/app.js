@@ -28,7 +28,7 @@
       remembered = !!thisSite;
     } catch {}
   }
-  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
+  let local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
   const siteTests = thisSite ? SL.siteRecords(DATA, thisSite.code).length : 0;
 
   const form = document.getElementById("soil-form");
@@ -61,8 +61,7 @@
     const yours = thisSite && [local.N, local.P].some(e => e.active && mine(e.source));
     if (used.length) return `<div class="databox on">🌱 <strong>Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}.</strong> <details class="inline"><summary>How</summary><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
       ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</details></div>`;
-    const need = Math.max(0, local.P.needed - local.P.pairs), needN = Math.max(0, local.N.needed - local.N.count);
-    return `<div class="databox">🌱 Using international averages for now. Local tuning starts after ${local.P.needed} repeat tests (${local.P.pairs} so far${need ? `, ${need} to go` : ""}). Share yours below!</div>`;
+    return ""; // nothing to say until shared data is actually shaping plans (the tip box covers progress)
   }
 
   // Show/hide fields and pick number vs band for each one
@@ -143,7 +142,53 @@
   const band = name => { const el = form.elements[name]; if (!el || el.closest(".field")?.hidden || el.closest("label").hidden) return null; return el.value || null; };
   const radio = name => { const el = form.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
 
-  form.addEventListener("submit", e => {
+  // A light "loading-screen tip" above every plan: where this site stands, a soil fact, and the community count.
+  const TIPS = (P.tips && P.tips.length ? P.tips : [
+    "Soil phosphorus changes slowly. A steady trend over a few years tells you more than any single test.",
+    "Sample the same spots at the same depth each time. Often the biggest difference between two tests is where the soil came from.",
+    "Testing at the same time of year makes tests easier to compare, because nitrate rises and falls through the season.",
+    "Watering PPF in within an hour keeps more of its nitrogen in the soil instead of the air.",
+    "A bed left without PPF on purpose is one of the most useful things to share: it shows what the soil does on its own.",
+  ]);
+  const monthYear = d => d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  function calendarLink(name, when) {
+    const d = when.toISOString().slice(0, 10).replace(/-/g, "");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//soil-digestate-guide//EN", "BEGIN:VEVENT", `UID:${Date.now()}@soil-digestate-guide`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:Soil test at ${name} (same spots, same depth)`,
+      `DESCRIPTION:Test before this season's PPF and save it in the digestate calculator: ${location.origin}${location.pathname}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    return URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  }
+  function statusBox(problem, check) {
+    if (!Share.available) return ""; // lawn kit: no site tracking
+    const L = R.learning || {};
+    const lines = [];
+    let cls = "";
+    const savedNow = Share.saved();
+    const target = (L.minPairsForSite || 2) + 1;
+    if (problem) { cls = " bad"; lines.push(`<p><strong>Your results weren't saved.</strong> ${esc(problem)} Your plan is below; press the button again to retry.</p>`); }
+    else if (!thisSite) lines.push(`<p><strong>Tip:</strong> save this test under your garden's name in step 5 and test again next season. After ${target} tests, the advice starts fitting your own soil. <button type="button" class="link" id="start-tracking">Track my site</button></p>`);
+    else {
+      const name = esc(thisSite.name), n = SL.siteRecords(DATA, thisSite.code).length;
+      if ([local.N, local.P, local.K].some(e => e.active && e.personal)) lines.push(`<p>${savedNow ? "Saved. " : ""}This plan is tuned to <strong>${name}</strong>'s own test history.</p>`);
+      else lines.push(`<p>${savedNow ? "Saved: " : ""}<strong>${name}</strong> has ${Math.min(n, target)} of ${target} tests${savedNow ? "" : " (this one wasn't saved)"}.${n >= target ? " Personalized advice starts once the tests include PPF you recorded." : ""}</p>
+        <div class="tip-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(n, target)}"><span style="width:${Math.round(Math.min(1, n / target) * 100)}%"></span></div>`);
+      if (check) {
+        const word = { P: "phosphorus", K: "potassium" };
+        const sign = v => (v > 0 ? "+" : "") + v;
+        lines.push(`<p><strong>Prediction check:</strong> ${Object.entries(check).map(([k, c]) => `${word[k]} expected ${sign(c.expected)} ppm, measured ${sign(c.measured)}`).join("; ")}. Thanks, every comparison sharpens the model.</p>`);
+      }
+      if (savedNow) {
+        const next = new Date(`${savedNow.sampleDate || new Date().toISOString().slice(0, 10)}T12:00:00`); next.setFullYear(next.getFullYear() + 1);
+        lines.push(`<p>Next test: around ${monthYear(next)}, same spots and depth. <a href="${calendarLink(thisSite.name, next)}" download="soil-test-reminder.ics">Add to calendar</a></p>`);
+      }
+    }
+    const total = (DATA.records || []).length, every = L.auditEvery || 100;
+    lines.push(`<p class="tip"><span>Did you know?</span> ${esc(TIPS[Math.floor(Math.random() * TIPS.length)])}</p>`);
+    lines.push(`<p class="tip-community">${total} test${total === 1 ? "" : "s"} shared so far. The model gets a public check-up at ${(Math.floor(total / every) + 1) * every}. <a href="data.html#model-check">See it</a></p>`);
+    return `<div class="tip-box${cls}">${lines.join("")}</div>`;
+  }
+
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const area = num("area_sqft");
     if (!area || area <= 0) { out.hidden = false; out.innerHTML = `<p class="warn">Please enter the area.</p>`; return; }
@@ -159,9 +204,31 @@
       location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
     lastSoil = soil;
-    try { render(DigestateCalc.calculate(soil, D, R, T, local)); Share.show(); }
-    catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
+    let problem = "", check = null;
+    try {
+      if (Share.enabled()) {
+        const c = Share.collect(soil);
+        if (c.error) { Share.say(c.error); return; } // shown right above the button
+        // The plan this person will see, including this test's own lesson for their site; it is stored with the test.
+        const pending = c.body.siteCode ? Share.pendingRecord(c.body) : null;
+        const withThis = pending ? SL.estimate({ ...DATA, records: [...(DATA.records || []), pending] }, R, { site: c.body.siteCode }) : local;
+        c.body.plan = SL.planSummary(DigestateCalc.calculate(soil, D, R, T, withThis), R);
+        const btn = form.querySelector("button[type=submit]");
+        btn.disabled = true;
+        const reply = await Share.send(c.body);
+        btn.disabled = false;
+        if (!reply.ok) problem = reply.message || "Please try again later.";
+        else if (reply.site) {
+          thisSite = SL.findSite(DATA, reply.site.code) || reply.site;
+          local = SL.estimate(DATA, R, { site: thisSite.code });
+          check = SL.predictionCheck(SL.previousAtSite(DATA, reply.record), reply.record, R);
+        }
+      }
+      render(DigestateCalc.calculate(soil, D, R, T, local), statusBox(problem, check));
+    } catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  out.addEventListener("click", e => { if (e.target.id === "start-tracking") Share.focus(); });
 
   window.addEventListener("beforeprint", () => out.querySelectorAll("details").forEach(d => { d.open = true; }));
   let lastSoil = null;
@@ -189,7 +256,7 @@
     return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
   }
 
-  function render(r) {
+  function render(r, status) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
     const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
     const notes = r.notes.map(n => `<li>${esc(n)}</li>`).join("");
@@ -222,6 +289,7 @@
       </ol></details>`;
     }
     out.innerHTML = `
+      ${status || ""}
       <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your PPF plan"}</h2>
       ${headline}
       ${warn}
@@ -241,6 +309,7 @@
           <tr><td>Crop nitrogen need (${esc(r.cropGroup)} feeder)</td><td>${r.need_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Minus nitrate already in soil</td><td>${r.nitrateCredit_lb100}</td></tr>
           <tr><td>Minus N the soil will release (from ${r.bioCreditFrom})</td><td>${r.bioCredit_lb100}</td></tr>
+          ${r.nBaseFactor && r.nBaseFactor !== 1 ? `<tr><td>Nitrogen baseline from the latest model check (approved by staff)</td><td>× ${r.nBaseFactor}</td></tr>` : ""}
           ${r.nFactor !== 1 ? `<tr><td>Local tuning from growers' results (${esc(r.nSource)})</td><td>× ${r.nFactor}</td></tr>` : ""}
           <tr><td>N still needed</td><td>${r.netN_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Plant-available N in digestate with your method (keeps ${Math.round(r.methodR * 100)}% of ammonium)</td><td>${r.pan_gPerL} g/L</td></tr>
