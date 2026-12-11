@@ -1,7 +1,7 @@
 /* Shared soil-data ("learning") helpers, used by the browser pages, by api/share-results.js and by the tests.
  *
  * What this does, in plain words:
- * - People who tick "I got good data" share their soil test under a site profile (one garden, yard, bed or field,
+ * - People who tick "Track this site over time" (step 5 of the calculator) save their soil test under a site profile (one garden, yard, bed or field,
  *   with the grower's own guess at the soil type). No personal accounts: a site is a place, not a person.
  * - Repeat tests at the same site show how soil phosphorus (P) and potassium (K) actually changed after a
  *   known amount of digestate, and growers report how the plants did on the last plan.
@@ -157,7 +157,8 @@
 
   // Three steps: everyone -> same soil type -> this site. Each step only starts with enough results of its own.
   function layered(list, start, S, opts, minAll, minSite) {
-    const e = { value: start, active: false, source: "international averages", count: list.length, needed: minAll };
+    const here = opts.site ? list.filter(p => p.site === opts.site) : [];
+    const e = { value: start, active: false, source: "international averages", count: list.length, needed: minAll, siteCount: here.length, siteNeeded: minSite, personal: false };
     if (!S.enabled || list.length < minAll) return e;
     const g = shrink(list.map(p => p.value), start, S);
     Object.assign(e, { value: g.value, active: true, source: `${list.length} shared results` });
@@ -166,10 +167,9 @@
       const t = shrink(same.map(p => p.value), e.value, S);
       Object.assign(e, { value: t.value, source: `${same.length} shared results from ${opts.soilType} soils` });
     }
-    const here = opts.site ? list.filter(p => p.site === opts.site) : [];
     if (here.length >= minSite) {
       const h = shrink(here.map(p => p.value), e.value, S);
-      Object.assign(e, { value: h.value, source: e.source + ` and ${here.length} at this site` });
+      Object.assign(e, { value: h.value, personal: true, source: e.source + ` and ${here.length} at this site` });
     }
     return e;
   }

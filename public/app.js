@@ -28,7 +28,7 @@
       remembered = !!thisSite;
     } catch {}
   }
-  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
+  let local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
   const siteTests = thisSite ? SL.siteRecords(DATA, thisSite.code).length : 0;
 
   const form = document.getElementById("soil-form");
@@ -62,7 +62,7 @@
     if (used.length) return `<div class="databox on">🌱 <strong>Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}.</strong> <details class="inline"><summary>How</summary><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
       ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</details></div>`;
     const need = Math.max(0, local.P.needed - local.P.pairs), needN = Math.max(0, local.N.needed - local.N.count);
-    return `<div class="databox">🌱 Using international averages for now. Local tuning starts after ${local.P.needed} repeat tests (${local.P.pairs} so far${need ? `, ${need} to go` : ""}). Share yours below!</div>`;
+    return `<div class="databox">🌱 Using international averages for now. Local tuning starts after ${local.P.needed} repeat tests (${local.P.pairs} so far${need ? `, ${need} to go` : ""}).${!thisSite && Share.available ? " Tick step 5 to add yours." : ""}</div>`;
   }
 
   // Show/hide fields and pick number vs band for each one
@@ -143,7 +143,33 @@
   const band = name => { const el = form.elements[name]; if (!el || el.closest(".field")?.hidden || el.closest("label").hidden) return null; return el.value || null; };
   const radio = name => { const el = form.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
 
-  form.addEventListener("submit", e => {
+  // Status shown above every plan: personalized now / how many tests to go / a gentle invitation to start.
+  function statusBox(problem) {
+    if (!Share.available) return ""; // lawn kit: no site tracking
+    if (problem) return `<div class="status-box bad"><p><strong>Your results were not saved.</strong> ${esc(problem)}</p><p><small>Your plan is below. To try saving again, press the button again (step 5 is still filled in).</small></p></div>`;
+    const L = R.learning || {};
+    const savedNow = Share.saved();
+    if (!thisSite) return `<div class="status-box invite"><p><strong>Want advice made for your own soil?</strong> Save this test under your garden's name (step 5), then test the same spot again next season. After ${(L.minPairsForSite || 2) + 1} tests, the calculator starts learning how your soil responds to PPF.</p>
+      <p><button type="button" class="secondary" id="start-tracking">Start tracking my site</button> <small>Free and optional. Only a site nickname is shown, no personal details.</small></p></div>`;
+    const name = esc(thisSite.name);
+    const n = SL.siteRecords(DATA, thisSite.code).length;
+    const target = (L.minPairsForSite || 2) + 1;
+    const dots = `<span class="dots" aria-label="${Math.min(n, target)} of ${target} tests">${Array.from({ length: target }, (_, i) => i < n ? "●" : "○").join(" ")}</span>`;
+    const lead = savedNow ? `✓ Saved as test <strong>#${n}</strong> at <strong>${name}</strong>.` : `<strong>${name}</strong> has ${n} saved test${n === 1 ? "" : "s"}${Share.enabled() ? "" : " (this one wasn't saved)"}.`;
+    const ests = [local.N, local.P, local.K];
+    if (ests.some(e => e.active && e.personal)) return `<div class="status-box on"><p class="big">🌱 You're getting personalized advice for <strong>${name}</strong>.</p>
+      <p>${savedNow ? lead + " " : ""}This plan is tuned using ${name}'s own test history, on top of everyone's shared results. Keep testing each season to sharpen it.</p></div>`;
+    const need = Math.max(0, target - n);
+    if (need) return `<div class="status-box progress"><p>${lead} ${dots}</p>
+      <p><strong>${need} more test${need === 1 ? "" : "s"} to go</strong> until ${name} gets personalized advice. Test the same spots after the season's PPF, and record what you applied in step 5.</p></div>`;
+    const communityReady = ests.some(e => e.active);
+    if (!communityReady) return `<div class="status-box progress"><p>${lead} ${dots}</p>
+      <p>${name} has enough tests. Personalized advice switches on once the community has shared ${local.P.needed} repeat tests (${local.P.count} so far). It will appear here automatically.</p></div>`;
+    return `<div class="status-box progress"><p>${lead} ${dots}</p>
+      <p>Almost there: next time, record the PPF you applied since the last test and how the plants did (step 5). Repeat tests with PPF recorded are what ${name}'s personalized advice is built from.</p></div>`;
+  }
+
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const area = num("area_sqft");
     if (!area || area <= 0) { out.hidden = false; out.innerHTML = `<p class="warn">Please enter the area.</p>`; return; }
@@ -159,9 +185,25 @@
       location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
     lastSoil = soil;
-    try { render(DigestateCalc.calculate(soil, D, R, T, local)); Share.show(); }
+    let problem = "";
+    if (Share.enabled()) {
+      const c = Share.collect(soil);
+      if (c.error) { Share.say(c.error); return; } // shown right above the button
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      const reply = await Share.send(c.body);
+      btn.disabled = false;
+      if (!reply.ok) problem = reply.message || "Please try again later.";
+      else if (reply.site) {
+        thisSite = SL.findSite(DATA, reply.site.code) || reply.site;
+        local = SL.estimate(DATA, R, { site: thisSite.code });
+      }
+    }
+    try { render(DigestateCalc.calculate(soil, D, R, T, local), statusBox(problem)); }
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  out.addEventListener("click", e => { if (e.target.id === "start-tracking") Share.focus(); });
 
   window.addEventListener("beforeprint", () => out.querySelectorAll("details").forEach(d => { d.open = true; }));
   let lastSoil = null;
@@ -189,7 +231,7 @@
     return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
   }
 
-  function render(r) {
+  function render(r, status) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
     const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
     const notes = r.notes.map(n => `<li>${esc(n)}</li>`).join("");
@@ -222,6 +264,7 @@
       </ol></details>`;
     }
     out.innerHTML = `
+      ${status || ""}
       <h2>${r.isProvisional ? "Same-day plan (provisional)" : "Your PPF plan"}</h2>
       ${headline}
       ${warn}

@@ -56,7 +56,7 @@
   const count = c => (DATA.records || []).filter(r => r.site === c).length;
   el.innerHTML = `
     <h1>Shared soil data</h1>
-    <p class="sub">Gardeners and farmers who get careful soil test results can share them from the calculator ("I got good data!"). Repeat tests at the same site show how soil really changes after digestate, and help tune the calculator to local soils.</p>
+    <p class="sub">Gardeners and farmers who get careful soil test results can save them from the calculator (step 5, "Track this site over time"). Repeat tests at the same site show how soil really changes after digestate, and help tune the calculator to local soils.</p>
     <h2>How far local tuning has got</h2>
     <ul>${nStatus(est.N)}${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
     <p><small>${(DATA.records || []).length} results shared from ${sites.length} sites. Shared results are public. Results with impossible numbers are refused, and big jumps are kept but left out of tuning.</small></p>
@@ -64,7 +64,7 @@
     <p>Every shared result as one spreadsheet (CSV): site profile, sample date and depth, lab or kit method, crop, each PPF application date and amount, other amendments, no-PPF comparison sites, plant outcome and quality flags. Shared results are public and contributors agreed they may be used in DVSA research. <button type="button" class="secondary small" id="csv">Download all shared data (CSV)</button>
     <br><small>Live link for spreadsheets: <code>${esc(location.origin)}/data/soil-data.csv</code>. In Google Sheets, type <code>=IMPORTDATA("${esc(location.origin)}/data/soil-data.csv")</code> in cell A1 and it stays up to date.</small></p>
     <h2>Sites</h2>
-    ${sites.length ? `<table class="tox"><tr><th>Site</th><th>Profile</th><th>Tests</th></tr>${sites.map(s => `<tr><td><a href="data.html?site=${encodeURIComponent(s.code)}">${esc(s.name)}</a></td><td>${profile(s)}</td><td>${count(s.code)}</td></tr>`).join("")}</table>` : "<p>No sites yet. Be the first: use the calculator, then tick \"I got good data!\".</p>"}`;
+    ${sites.length ? `<table class="tox"><tr><th>Site</th><th>Profile</th><th>Tests</th></tr>${sites.map(s => `<tr><td><a href="data.html?site=${encodeURIComponent(s.code)}">${esc(s.name)}</a></td><td>${profile(s)}</td><td>${count(s.code)}</td></tr>`).join("")}</table>` : "<p>No sites yet. Be the first: tick \"Track this site over time\" in the calculator.</p>"}`;
   document.getElementById("csv").addEventListener("click", () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([SL.toCSV(DATA)], { type: "text/csv" }));

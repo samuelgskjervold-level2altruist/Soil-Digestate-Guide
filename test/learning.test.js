@@ -213,6 +213,9 @@ const call = (method, body) => new Promise(resolve => {
   const samEst = L.estimate(samDoc, R, { site: sam });
   assert(samEst.N.active && /at this site/.test(samEst.N.source));                       // personalized from this site
   assert(samEst.P.active && /at this site/.test(samEst.P.source));
+  assert(samEst.N.personal && samEst.P.personal && samEst.P.siteCount === 5);            // drives the "you're getting personalized advice" box
+  const otherEst = L.estimate(samDoc, R, { site: "nope" });
+  assert(!otherEst.P.personal && otherEst.P.siteCount === 0);
   const samSoil = { ...soil, p_ppm: 70 };
   const samPlan = calculate(samSoil, D, R, null, samEst);
   assert(samPlan.localDataActive && samPlan.nFactor > 1);

@@ -1,4 +1,4 @@
-// "I got good data" sharing: receives one soil test from the calculator page and adds it to
+// "Track this site over time" saving: receives one soil test from the calculator page and adds it to
 // public/data/soil-records.json by committing to GitHub (same method as the staff upload page).
 // Vercel then redeploys the site (about 1-2 minutes) and the record shows on the site's history page.
 //

@@ -172,3 +172,12 @@ details.inline summary { display:inline; cursor:pointer; color:var(--green); }
 .share-more { margin:.6rem 0; }
 .share-more summary { cursor:pointer; color:var(--green); font-weight:600; }
 .share .ack { margin:.8rem 0 .3rem; }
+/* Site-tracking status shown above each plan */
+.status-box { border-radius:8px; padding:.8rem 1rem; margin:0 0 1rem; border:2px solid var(--green); background:#eef8ef; }
+.status-box p { margin:.3rem 0; }
+.status-box.invite { border-style:dashed; background:var(--card); }
+.status-box.bad { border-color:#b3261e; background:#fdecea; }
+.status-box .dots { color:var(--green); letter-spacing:.15rem; font-size:1.1rem; white-space:nowrap; }
+.share-why { margin:.2rem 0 .6rem; }
+@media print { .status-box { display:none; } }
+.share [hidden] { display:none !important; }
