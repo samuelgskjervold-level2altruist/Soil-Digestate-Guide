@@ -177,6 +177,9 @@ window.ShareResults = (function () {
       box.insertAdjacentHTML("beforeend", `
         <div class="share-done">
           <p class="big">Thank you! Your results are saved.</p>
+          ${(() => { const n = count(data.site.code) + 1, need = Math.max(0, ((R.learning || {}).minPairsForSite || 2) + 1 - n);
+            return `<p class="counter">🌱 That's test <strong>#${n}</strong> at ${esc(data.site.name)}, and result <strong>#${(DATA.records || []).length + 1}</strong> for the whole community.
+            ${need ? `${need} more careful test${need === 1 ? "" : "s"} with PPF recorded and this site starts getting its own tuning.` : "Your site's own history now counts toward its recommendations."}</p>`; })()}
           <p>Your site code is <strong class="code">${esc(data.site.code)}</strong>. Write it down (or on your kit) and use it every time you test this soil.</p>
           ${data.record.flags && data.record.flags.length ? `<p class="warn">Some numbers changed a lot since the last test here, so this result is kept but not used for tuning: ${esc(data.record.flags.join("; "))}. Retesting is a great way to check!</p>` : ""}
           <p><a href="${link}">See this site's history</a> (new results appear within about 2 minutes) · <a href="calculator.html?site=${encodeURIComponent(data.site.code)}${kitSlug !== "lab" ? "&kit=" + encodeURIComponent(kitSlug) : ""}">bookmark this site's calculator</a></p>

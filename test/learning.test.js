@@ -192,5 +192,31 @@ const call = (method, body) => new Promise(resolve => {
   const marked = L.applySettings(gh.doc(), { leftOut: [{ id: doc.records[0].id, reason: "typo" }] });
   assert.strictEqual(marked.records[0].exclude, true); assert.strictEqual(marked.records[1].exclude, undefined);
 
+  // ---- Samuel's scenario: one opted-in garden shares its 1st..6th test; the 6th gets site-personalized advice ----
+  const gh2 = fakeGitHub();
+  let sam = null;
+  for (let i = 0; i < 6; i++) {
+    const body = { ...good, ticket: handler.makeTicket(Date.now() - 10000), sampleDate: `202${1 + i}-04-01`,
+      values: { pH: 6.5, p_ppm: 30 + 8 * i, k_ppm: 200, nitrateN_ppm: 10 },
+      quality: { followedInstructions: true, mixedSpots: true, sameSpotsAndDepth: i > 0 } };
+    if (i === 0) Object.assign(body, { siteName: "Sam's Garden" });
+    else Object.assign(body, { siteName: "", siteCode: sam, outcome: "hungry",
+      appliedSinceLast: { applications: [{ date: `202${i}-05-01`, gallons: 10 }], area_sqft: 100, digestate: { batchName: "B", totalN_gPerL: 4.8, P2O5_gPerL: 1.1, K2O_gPerL: 2.4 } } });
+    r = await call("POST", body); assert.strictEqual(r.body.ok, true, JSON.stringify(r.body));
+    sam = r.body.site.code;
+    // pretend each share happened on a different day (the per-site daily limit is 3)
+    const st = gh2.store["public/data/soil-records.json"]; const d = JSON.parse(st.text); d.records.forEach(x => { x.submittedOn = "2020-01-01"; }); st.text = JSON.stringify(d);
+  }
+  const samDoc = gh2.doc();
+  assert.strictEqual(samDoc.records.filter(x => x.site === sam).length, 6);            // every share is kept
+  assert.strictEqual(L.toCSV(samDoc).trim().split("\n").length, 7);                    // and exports for analysis
+  const samEst = L.estimate(samDoc, R, { site: sam });
+  assert(samEst.N.active && /at this site/.test(samEst.N.source));                       // personalized from this site
+  assert(samEst.P.active && /at this site/.test(samEst.P.source));
+  const samSoil = { ...soil, p_ppm: 70 };
+  const samPlan = calculate(samSoil, D, R, null, samEst);
+  assert(samPlan.localDataActive && samPlan.nFactor > 1);
+  assert.notStrictEqual(samPlan.totalDigestate_L, calculate(samSoil, D, R).totalDigestate_L);
+
   console.log("learning tests passed");
 })().catch(err => { console.error(err); process.exit(1); });

@@ -16,9 +16,20 @@
   const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const [rawData, dataSettings] = await Promise.all([SL.loadData(getJSON, "data/"), getJSON("content/soil-data-settings.json")]);
   const DATA = SL.applySettings(rawData, dataSettings || {});
+  // Which site? ?site=<code>, or the last site this browser shared for (remembered), or none (?site=none).
   const siteParam = (new URLSearchParams(location.search).get("site") || "").toLowerCase();
-  const thisSite = siteParam ? SL.findSite(DATA, siteParam) : null;
+  let remembered = false;
+  let thisSite = siteParam && siteParam !== "none" ? SL.findSite(DATA, siteParam) : null;
+  if (!siteParam) {
+    try {
+      const mine = JSON.parse(localStorage.getItem("mySoilSites") || "[]").map(x => SL.findSite(DATA, x.code)).filter(Boolean);
+      const kitSlugNow = new URLSearchParams(location.search).get("kit") || "lab";
+      thisSite = mine.find(x => SL.siteTypesForKit(kitSlugNow).includes(x.siteType || "communityGarden")) || null;
+      remembered = !!thisSite;
+    } catch {}
+  }
   const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
+  const siteTests = thisSite ? SL.siteRecords(DATA, thisSite.code).length : 0;
 
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
@@ -32,9 +43,26 @@
     ? `<strong>${esc(kit.name)}</strong> · <a href="kits.html">change kit</a>${kit.note ? `<br><small>${esc(kit.note)}</small>` : ""}`
     : `Using lab results. Have a kit instead? <a href="kits.html">Choose your kit</a> to see only the boxes it fills in.`;
   if (thisSite) {
-    const n = SL.siteRecords(DATA, thisSite.code).length;
+    const here = new URLSearchParams(location.search); here.set("site", "none");
     document.getElementById("kit-box").insertAdjacentHTML("beforeend",
-      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.soilType && SL.SOIL_TYPES[thisSite.soilType] ? " · " + esc(thisSite.soilType) + " soil" : ""} · ${n} shared test${n === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">see this site's history</a>`);
+      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.soilType && SL.SOIL_TYPES[thisSite.soilType] ? " · " + esc(thisSite.soilType) + " soil" : ""} · ${siteTests} shared test${siteTests === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">history</a>${remembered ? ` · <small>remembered from your last share, <a href="?${here}">not this site?</a></small>` : ""}`);
+  }
+  // Community counter (a little friendly competition)
+  const nResults = (DATA.records || []).length, nSites = (DATA.sites || []).length;
+  document.getElementById("kit-box").insertAdjacentHTML("afterend",
+    `<p class="counter">🌱 <strong>${nResults}</strong> soil test${nResults === 1 ? "" : "s"} shared from <strong>${nSites}</strong> site${nSites === 1 ? "" : "s"} so far${thisSite ? ` · <strong>${siteTests}</strong> from ${esc(thisSite.name)}` : ""}. <a href="data.html">See them all</a></p>`);
+
+  // "Is shared data shaping this plan?" box, shown on every result.
+  function dataBox(r) {
+    const used = [];
+    const mine = src => /at this site/.test(src);
+    if (local.N.active && r.nFactor !== 1) used.push(`nitrogen dose ${r.nFactor > 1 ? "raised" : "lowered"} ${Math.round(Math.abs(r.nFactor - 1) * 100)}% (${esc(local.N.source)})`);
+    if (local.P.active) used.push(`phosphorus build-up and next-test predictions (${esc(local.P.source)})`);
+    const yours = thisSite && [local.N, local.P].some(e => e.active && mine(e.source));
+    if (used.length) return `<div class="databox on"><strong>🌱 Shared soil data is shaping this plan${yours ? `, including ${esc(thisSite.name)}'s own history` : ""}:</strong><ul>${used.map(u => `<li>${u}</li>`).join("")}</ul>
+      ${thisSite && !yours ? `<small>${esc(thisSite.name)} gets its own tuning after ${R.learning.minPairsForSite} careful repeat tests with PPF recorded.</small>` : ""}</div>`;
+    const need = Math.max(0, local.P.needed - local.P.pairs), needN = Math.max(0, local.N.needed - local.N.count);
+    return `<div class="databox"><strong>🌱 This plan uses international averages for now.</strong> Local tuning starts after ${local.P.needed} careful repeat tests with PPF recorded (${local.P.pairs} so far${need ? `, ${need} to go` : ""}) or ${local.N.needed} "how did the plants do" answers (${local.N.count} so far${needN ? `, ${needN} to go` : ""}). Your shared tests count!</div>`;
   }
 
   // Show/hide fields and pick number vs band for each one
@@ -177,6 +205,7 @@
       ${r.isProvisional ? `<div class="provisional">This plan uses kit bands or missing results, so it leans on the cautious side. Lab results will firm it up. <details><summary>What's estimated</summary><ul>${r.provisional.map(p => `<li>${esc(p)}</li>`).join("")}</ul></details></div>` : ""}
       ${warn}
       ${steps}
+      ${dataBox(r)}
       <h3>About your soil</h3>
       <ul>
         <li><strong>pH:</strong> ${esc(r.pHAdvice)}</li>
