@@ -218,5 +218,24 @@ const call = (method, body) => new Promise(resolve => {
   assert(samPlan.localDataActive && samPlan.nFactor > 1);
   assert.notStrictEqual(samPlan.totalDigestate_L, calculate(samSoil, D, R).totalDigestate_L);
 
+  await csvEndpointTest();
   console.log("learning tests passed");
 })().catch(err => { console.error(err); process.exit(1); });
+
+// ---- public CSV endpoint (fake site files); runs after the share tests, which also fake fetch ----
+async function csvEndpointTest() {
+  const csvHandler = require("../api/soil-data.js");
+  const files = {
+    "data/soil-records.json": { sites: [{ code: "a", name: "Sam's Garden", siteType: "personalGarden" }], records: [{ id: "r1", site: "a", sampleDate: "2027-04-01", values: { pH: 6.5 } }, { id: "r2", site: "a", sampleDate: "2028-04-01", values: { pH: 6.6 } }] },
+    "content/soil-data-settings.json": { sharingOpen: true, leftOut: [{ id: "r2", reason: "typo" }] },
+  };
+  global.fetch = async url => { const k = url.split("example.org/")[1]; return files[k] ? { ok: true, json: async () => files[k] } : { ok: false }; };
+  const out = await new Promise(resolve => {
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, send(b) { resolve({ code: this.code, body: b, headers: this.headers }); } };
+    csvHandler({ headers: { host: "example.org" } }, res);
+  });
+  assert.strictEqual(out.code, 200); assert(out.headers["Content-Type"].startsWith("text/csv"));
+  const lines = out.body.trim().split("\n");
+  assert.strictEqual(lines.length, 3); assert(lines[1].includes("Sam's Garden")); assert(lines[2].includes(",yes,")); // left-out marked
+  console.log("csv endpoint tests passed");
+}

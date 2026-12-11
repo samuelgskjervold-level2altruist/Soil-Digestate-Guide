@@ -2,5 +2,11 @@
   "buildCommand": "npm run build",
   "installCommand": "echo 'no dependencies'",
   "outputDirectory": "public",
-  "framework": null
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/data/soil-data.csv",
+      "destination": "/api/soil-data"
+    }
+  ]
 }
