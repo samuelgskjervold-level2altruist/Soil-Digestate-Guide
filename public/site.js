@@ -17,7 +17,7 @@ window.Site = (function () {
 
   function header(active, H) {
     const el = document.getElementById("site-header");
-    const links = [["index.html", "Home"], ["kits.html", "Soil test kits"], ["calculator.html", "Calculator"], ["index.html#safety", "PPF safety results"], ["data.html", "Shared soil data"]];
+    const links = [["index.html", "Home"], ["kits.html", "Soil test kits"], ["calculator.html", "Calculator"], ["batches.html", "PPF batches"], ["data.html", "Shared soil data"]];
     el.innerHTML = `
       <a class="brand" href="index.html">${H.logoUrl ? `<img src="${esc(H.logoUrl)}" alt="" class="logo">` : ""}<span>${esc(H.siteName || "DVSA Soil & Digestate")}</span></a>
       <nav>${links.map(([href, label]) => `<a href="${href}"${href === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
@@ -47,6 +47,8 @@ window.Site = (function () {
         <table class="tox"><tr><th>Test</th><th>Result</th><th>Safe limit</th><th></th></tr>${rows}</table>
         <p><small>Metal limits: US EPA "exceptional quality" levels for land-applied material (40 CFR 503). Bacteria limits: UK PAS 110 digestate standard.</small></p>
       </details>
+      ${(() => { const st = DigestateCalc.batchStatus(latest, R, new Date().toISOString().slice(0, 10)); return st.useBy ? `<p><strong>Use by:</strong> ${fmtDate(st.useBy)}${st.expired ? ' <span class="pill fail">past its use-by date</span>' : ""}</p>` : ""; })()}
+      <p><a class="button secondary" href="batches.html">Find your batch in the batch library</a></p>
       ${screens.length > 1 ? `<details><summary>All past tests (${screens.length})</summary><table class="tox"><tr><th>Sampled</th><th>Batch</th><th>Lab</th><th>Result</th><th></th></tr>${history}</table></details>` : ""}`;
   }
 

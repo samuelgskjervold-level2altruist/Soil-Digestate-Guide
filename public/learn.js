@@ -1,14 +1,18 @@
 /* Shared soil-data ("learning") helpers, used by the browser pages, by api/share-results.js and by the tests.
  *
  * What this does, in plain words:
- * - People who tick "I got good data" share their soil test with a site code (a garden or farm).
- * - Repeat tests at the same site show how soil phosphorus (P) and potassium (K) actually changed
- *   after a known amount of digestate.
- * - The calculator starts from international averages for that change. It only moves toward the
- *   local numbers once there are enough good repeat tests (rules.learning.minPairsToStart), and even
- *   then only partly (a "shrinkage" average weighted by how many tests agree).
- * - Local data is only used to warn about, and avoid, building soil P too high. It never loosens a
- *   safety limit (lead, arsenic, metals, bacteria, salts, season, yearly nitrogen cap).
+ * - People who tick "I got good data" share their soil test under a site profile (one garden, yard, bed or field,
+ *   with the grower's own guess at the soil type). No personal accounts: a site is a place, not a person.
+ * - Repeat tests at the same site show how soil phosphorus (P) and potassium (K) actually changed after a
+ *   known amount of digestate, and growers report how the plants did on the last plan.
+ * - The calculator starts from international averages. It only moves toward local results once there are
+ *   enough careful repeat results (rules.learning), and then only partly: a cautious weighted average that
+ *   trusts local data more as more results agree. It works in three steps: everyone -> sites with the
+ *   same soil type -> this one site.
+ * - Tuning works both ways: it can raise or lower the nitrogen dose (within rules.learning.nAdjustMax) and
+ *   loosen or tighten the phosphorus cap for P-rich soils (within pCapScaleMin..Max).
+ *   It never changes a safety limit (lead, arsenic, metals, bacteria, salts, season, yearly nitrogen cap,
+ *   per-dose limits, the P "stop" level).
  */
 (function (root) {
   const G_PER_LB = 453.592, L_PER_GAL = 3.78541;
@@ -32,8 +36,17 @@
   const BANDS = ["p_band", "k_band", "om_band", "lead_band"];
   const BAND_VALUES = ["low", "medium", "high"];
 
+  const SOIL_TYPES = { sandy: "Sandy (gritty, falls apart)", loamy: "Loamy (crumbly, a bit of everything)", clay: "Clay (sticky, makes a long ribbon)", unsure: "Not sure" };
+  const SETTINGS = { inGround: "In-ground bed", raised: "Raised bed", lawn: "Lawn or grass", field: "Farm field", container: "Containers or pots" };
+  const OUTCOMES = { hungry: -1, healthy: 0, tooMuch: 1 }; // -1 = plants wanted more N, +1 = too much
   const DEFAULTS = {
     enabled: true,
+    minOutcomesToStart: 5,
+    minOutcomesForSite: 2,
+    nAdjustMax: 0.3,
+    highResidualNitrate_ppm: 25,
+    pCapScaleMin: 0.67,
+    pCapScaleMax: 1.5,
     minPairsToStart: 5,
     minPairsForSite: 2,
     priorStrength: 10,
@@ -109,13 +122,13 @@
         if ((a.values.sampleDepth_in || 6) !== (b.values.sampleDepth_in || 6)) continue;
         const ap = applied(b);
         if (!ap) continue;
-        const area = (b.siteArea || "");
+        const soil = siteSoilType(data, site);
         for (const [key, nut, amt, min, prior] of [["p_ppm", "P", ap.p2o5, S.minP2O5Applied_lb100, S.pResponse_ppmPerLb_per100sqft],
                                                    ["k_ppm", "K", ap.k2o, S.minK2OApplied_lb100, S.kResponse_ppmPerLb_per100sqft]]) {
           if (!has(a.values[key]) || !has(b.values[key]) || !has(amt) || amt < min) continue;
           // Lab numbers only (kit bands are too rough to measure a change).
           const r = (b.values[key] - a.values[key]) / amt;
-          out[nut].push({ site, area, value: Math.max(-prior, Math.min(4 * prior, r)) });
+          out[nut].push({ site, soil, value: Math.max(-prior, Math.min(4 * prior, r)) });
         }
       }
     }
@@ -125,39 +138,69 @@
   // Shrink the observed median toward a starting value. More agreeing pairs = more weight on local data.
   function shrink(list, start, S) {
     const n = list.length;
-    const m = median(list);
-    const spread = median(list.map(x => Math.abs(x - m)));
-    const k = S.priorStrength * (1 + Math.min(2, spread / Math.abs(start || 1)));
+    // Bounded signals (N: -1..+1) use the mean, so a steady minority still counts; measurements use the median.
+    const m = S.useMean ? list.reduce((a, b) => a + b, 0) / n : median(list);
+    const spread = S.useMean ? list.reduce((a, x) => a + Math.abs(x - m), 0) / n : median(list.map(x => Math.abs(x - m)));
+    const k = S.priorStrength * (1 + Math.min(2, spread / (Math.abs(start) || 1)));
     const w = n / (n + k);
     return { value: w * m + (1 - w) * start, weight: w, n };
   }
 
-  // The response the calculator should use, at three levels: everywhere -> area -> one site.
+  const siteSoilType = (data, code) => { const s = findSite(data, code); return (s && s.soilType && s.soilType !== "unsure") ? s.soilType : ""; };
+
+  // Three steps: everyone -> same soil type -> this site. Each step only starts with enough results of its own.
+  function layered(list, start, S, opts, minAll, minSite) {
+    const e = { value: start, active: false, source: "international averages", count: list.length, needed: minAll };
+    if (!S.enabled || list.length < minAll) return e;
+    const g = shrink(list.map(p => p.value), start, S);
+    Object.assign(e, { value: g.value, active: true, source: `${list.length} shared results` });
+    const same = opts.soilType ? list.filter(p => p.soil === opts.soilType) : [];
+    if (same.length >= minAll) {
+      const t = shrink(same.map(p => p.value), e.value, S);
+      Object.assign(e, { value: t.value, source: `${same.length} shared results from ${opts.soilType} soils` });
+    }
+    const here = opts.site ? list.filter(p => p.site === opts.site) : [];
+    if (here.length >= minSite) {
+      const h = shrink(here.map(p => p.value), e.value, S);
+      Object.assign(e, { value: h.value, source: e.source + ` and ${here.length} at this site` });
+    }
+    return e;
+  }
+
+  // How the plants did on the last plan: -1 hungry, 0 fine, +1 too much (a high late-season nitrate test also counts as +1).
+  function nSignals(data, R) {
+    const S = settings(R);
+    const out = [];
+    for (const r of (data && data.records) || []) {
+      if (!usable(r) || !r.appliedSinceLast || !(r.appliedSinceLast.gallons > 0)) continue;
+      let v = OUTCOMES[r.outcome];
+      const month = Number(String(r.sampleDate).slice(5, 7));
+      if (has(r.values && r.values.nitrateN_ppm) && r.values.nitrateN_ppm > S.highResidualNitrate_ppm && month >= 8 && month <= 11) v = 1;
+      if (v === undefined) continue;
+      out.push({ site: r.site, soil: siteSoilType(data, r.site), value: v });
+    }
+    return out;
+  }
+
+  // What the calculator should use. opts: { site, soilType }.
   function estimate(data, R, opts) {
     const S = settings(R);
     opts = opts || {};
+    if (opts.site && !opts.soilType) opts = { ...opts, soilType: siteSoilType(data, opts.site) };
     const all = pairs(data, R);
     const result = {};
     for (const [nut, prior] of [["P", S.pResponse_ppmPerLb_per100sqft], ["K", S.kResponse_ppmPerLb_per100sqft]]) {
-      const list = all[nut];
-      const e = { prior, value: prior, active: false, source: "international averages", pairs: list.length, needed: S.minPairsToStart };
-      if (S.enabled && list.length >= S.minPairsToStart) {
-        const g = shrink(list.map(p => p.value), prior, S);
-        Object.assign(e, { value: g.value, active: true, source: `${list.length} repeat tests shared on this website` });
-        const inArea = opts.area ? list.filter(p => p.area === opts.area) : [];
-        if (inArea.length >= S.minPairsToStart) {
-          const a = shrink(inArea.map(p => p.value), e.value, S);
-          Object.assign(e, { value: a.value, source: `${inArea.length} repeat tests in ${opts.area}` });
-        }
-        const atSite = opts.site ? list.filter(p => p.site === opts.site) : [];
-        if (atSite.length >= S.minPairsForSite) {
-          const s = shrink(atSite.map(p => p.value), e.value, S);
-          Object.assign(e, { value: s.value, source: e.source + ` and ${atSite.length} at this site` });
-        }
-      }
+      const e = layered(all[nut], prior, S, opts, S.minPairsToStart, S.minPairsForSite);
+      e.prior = prior; e.pairs = e.count;
       e.value = Math.max(prior / 4, e.value);
       result[nut] = e;
     }
+    // Nitrogen: average signal (-1..+1), cautiously weighted; factor 1.3 means "give 30% more".
+    const n = layered(nSignals(data, R), 0, { ...S, useMean: true }, opts, S.minOutcomesToStart, S.minOutcomesForSite);
+    const max = Math.max(0, Math.min(0.5, Number(S.nAdjustMax) || 0));
+    n.signal = n.value;
+    n.factor = n.active ? 1 - Math.max(-1, Math.min(1, n.value)) * max : 1;
+    result.N = n;
     return result;
   }
 
@@ -165,6 +208,20 @@
   function applySettings(data, set) {
     const out = new Map(((set && set.leftOut) || []).filter(x => x && x.id).map(x => [String(x.id).trim(), x.reason || "Left out by staff"]));
     return { ...data, records: ((data && data.records) || []).map(r => (out.has(r.id) ? { ...r, exclude: true, excludeReason: out.get(r.id) } : r)) };
+  }
+
+  // The data file can be split as it grows: soil-records.json lists older files under "archives".
+  // fetchJSON(path) must return the parsed file or null. Returns one combined { sites, records }.
+  async function loadData(fetchJSON, base) {
+    const main = (await fetchJSON(base + "soil-records.json")) || { sites: [], records: [] };
+    const parts = await Promise.all((main.archives || []).map(f => fetchJSON(base + f)));
+    return mergeData(main, parts);
+  }
+  function mergeData(main, parts) {
+    const sites = [...(main.sites || [])], records = [...(main.records || [])];
+    for (const p of parts) if (p) { sites.push(...(p.sites || [])); records.push(...(p.records || [])); }
+    const seen = new Set();
+    return { ...main, sites: sites.filter(s => !seen.has(s.code) && seen.add(s.code)), records };
   }
 
   function siteRecords(data, code) {
@@ -175,7 +232,7 @@
     return ((data && data.sites) || []).find(s => s.code === code) || null;
   }
 
-  const api = { applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, siteRecords, findSite, median };
+  const api = { SOIL_TYPES, SETTINGS, OUTCOMES, loadData, mergeData, nSignals, applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, siteRecords, findSite, median };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SoilLearning = api;
 })(this);

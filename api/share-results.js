@@ -48,6 +48,9 @@ function ticketProblem(ticket, now = Date.now()) {
 // Site names must not be personal details.
 function nameProblem(name) {
   if (name.length < 3) return "Please give the site a name, like \"South Park P-Patch, bed 4\".";
+  return personalProblem(name);
+}
+function personalProblem(name) {
   if (/@|https?:|www\./i.test(name)) return "Please don't put emails or web links in the site name.";
   if (/\d{5,}|\d{3}[\s.-]\d{3,4}/.test(name)) return "Please don't put phone numbers or zip codes in the site name.";
   if (/\b\d+\s+(\w+\s+){0,3}(st|street|ave|avenue|rd|road|way|blvd|boulevard|dr|drive|ln|lane|pl|place|ct|court|hwy|highway)\b/i.test(name))
@@ -121,6 +124,7 @@ module.exports = async function handler(req, res) {
         digestate: { batchName: text(d.batchName, 80), totalN_gPerL: num(d.totalN_gPerL), P2O5_gPerL: num(d.P2O5_gPerL), K2O_gPerL: num(d.K2O_gPerL) },
       };
     }
+    if (record.appliedSinceLast && record.appliedSinceLast.gallons > 0 && Object.keys(Learn.OUTCOMES).includes(b.outcome)) record.outcome = b.outcome;
     const notes = text(b.notes, 300);
     if (notes) record.notes = notes;
 
@@ -131,8 +135,17 @@ module.exports = async function handler(req, res) {
       const name = text(b.siteName, 60);
       const np = nameProblem(name);
       if (np) return send(400, { ok: false, message: np });
-      const area = text(b.siteArea, 60);
-      newSite = { code: makeCode(name), name, area, created: today() };
+      const pr = b.profile && typeof b.profile === "object" ? b.profile : {};
+      const neighborhood = text(pr.neighborhood, 40);
+      const hp = neighborhood && personalProblem(neighborhood);
+      if (hp) return send(400, { ok: false, message: hp.replace("site name", "neighborhood") });
+      newSite = {
+        code: makeCode(name), name, created: today(),
+        ...(neighborhood ? { neighborhood } : {}),
+        soilType: Object.keys(Learn.SOIL_TYPES).includes(pr.soilType) ? pr.soilType : "unsure",
+        setting: Object.keys(Learn.SETTINGS).includes(pr.setting) ? pr.setting : "inGround",
+        history: ["newBed", "establishedBed"].includes(pr.history) ? pr.history : "newBed",
+      };
     }
 
     // ---- save (retry if someone else saved at the same moment) ----
@@ -154,6 +167,14 @@ module.exports = async function handler(req, res) {
         catch { return send(500, { ok: false, message: "The shared-results file is damaged, so nothing was saved. Please tell the site maintainer." }); }
       }
       doc.sites = Array.isArray(doc.sites) ? doc.sites : [];
+      // Older results may have been moved to archive files (see README "When the data file gets big").
+      const archives = [];
+      for (const f of Array.isArray(doc.archives) ? doc.archives.slice(0, 50) : []) {
+        if (!/^[a-z0-9-]+\.json$/.test(f)) continue;
+        const a = await gh("GET", `contents/public/data/${f}?ref=${encodeURIComponent(branch)}`, null, true);
+        if (a.status === 200) { try { archives.push(JSON.parse(a.data)); } catch {} }
+      }
+      const all = Learn.mergeData(doc, archives);
       doc.records = Array.isArray(doc.records) ? doc.records : [];
 
       const todays = doc.records.filter(r => r.submittedOn === today());
@@ -162,17 +183,16 @@ module.exports = async function handler(req, res) {
       if (newSite) {
         if (doc.sites.filter(s => s.created === today()).length >= LIMITS.newSitesPerDay)
           return send(429, { ok: false, message: "Lots of new sites were added today. Please try again tomorrow." });
-        while (doc.sites.some(s => s.code === newSite.code)) newSite.code = makeCode(newSite.name);
+        while (all.sites.some(s => s.code === newSite.code)) newSite.code = makeCode(newSite.name);
         site = newSite;
       } else {
-        site = doc.sites.find(s => s.code === siteCode);
+        site = all.sites.find(s => s.code === siteCode);
         if (!site) return send(400, { ok: false, message: "We couldn't find that site code. Check it, or choose \"This is a new site\"." });
         if (todays.filter(r => r.site === site.code).length >= LIMITS.perSitePerDay)
           return send(429, { ok: false, message: "This site already has several results shared today. Please try again tomorrow." });
       }
       record.site = site.code;
-      record.siteArea = site.area || "";
-      const prev = Learn.siteRecords(Learn.applySettings(doc, settings), site.code).filter(r => r.sampleDate <= record.sampleDate && !r.exclude).pop();
+      const prev = Learn.siteRecords(Learn.applySettings(all, settings), site.code).filter(r => r.sampleDate <= record.sampleDate && !r.exclude).pop();
       if (prev && prev.sampleDate === record.sampleDate) return send(400, { ok: false, message: "This site already has a result for that sample date." });
       record.flags = Learn.jumpFlags(prev, record);
 

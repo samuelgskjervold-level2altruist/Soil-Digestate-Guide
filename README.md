@@ -18,6 +18,7 @@ A website with a home page (general information on digestate, podcast and papers
 | Colors and fonts (rebrand here) | `public/theme.css` | (code) |
 | Layout styles | `public/style.css` | (code) |
 | Shared soil data (from "I got good data!") | `public/data/soil-records.json` | (written by the site) |
+| PPF batch library | `public/batches.html` + `batches.js` (reads `toxscreens.json`) | PPF safety test results |
 | Shared soil data staff controls | `public/content/soil-data-settings.json` | Shared soil data (staff controls) |
 | Form definitions | `.pages.yml` | (config) |
 
@@ -35,12 +36,26 @@ Optional: `GITHUB_REPO` (owner/name; otherwise Vercel's linked repo is used) and
 ## Shared soil data ("I got good data!")
 After a calculation, anyone can tick **"I got good data! Use my soil results to improve digestate rates in my area"** and share that soil test. Results are saved to `public/data/soil-records.json` by `api/share-results.js`, which commits to GitHub with the same `GITHUB_TOKEN` as the staff page (no password, no new account). Shared results are public on the site; the form asks for no personal details and refuses street addresses, phone numbers and emails in site names.
 
-- **Sites.** The first share creates a site (garden/farm/bed name + an area from `rules.learning.areas`) and returns a site code like `south-park-p-patch-bed-4-3f2a`. Later tests use that code. `data.html` lists every site; `data.html?site=<code>` shows its history; `calculator.html?site=<code>` is that site's own calculator.
+- **Site profiles.** A site is one garden bed, yard or field (a place, not a person). The first share creates its profile: name, optional neighborhood, the grower's own soil-type estimate (sandy / loamy / clay / not sure, with a squeeze-test hint), setting and history. It returns a site code like `south-park-p-patch-bed-4-3f2a` that later tests use. `data.html` lists every site; `data.html?site=<code>` shows its history; `calculator.html?site=<code>` is that site's own calculator, tuned by that site's own history.
 - **Junk and spam protection.** Hidden robot-trap box; a signed ticket (form open 4 s to 12 h); at most 40 shares a day, 3 per site a day, 10 new sites a day; every number must be in a believable range (`public/learn.js`, `PLAUSIBLE`); one result per site per sample date; big jumps since the last test (pH > 1.5, P > 80 ppm, K > 300 ppm, OM > 4 %) are kept but flagged and not used.
 - **Staff controls** (Pages CMS form "Shared soil data (staff controls)", file `public/content/soil-data-settings.json`): untick *Sharing is open* to pause new shares; add a result's id (shown on the site history page) to *Results left out* to drop it from tuning.
-- **How the tuning works** (`public/learn.js`). Two tests in a row at one site, taken carefully at the same spots and depth 60 to 730 days apart, with the digestate applied in between recorded, give one measurement of how much soil P (and K) rose per lb of P₂O₅ (K₂O) per 100 sq ft. The calculator starts from international averages (`pResponse` 24.2, `kResponse` 54.4; derived from ~18 lb P₂O₅ and ~8 lb K₂O per acre per ppm). Nothing changes until `minPairsToStart` (5) measurements exist. Then it uses a cautious weighted average: `weight = n / (n + k)`, where `k` = `priorStrength` (10), raised when measurements disagree; the median is used and extreme values are clipped. Area and site levels refine it the same way once they have enough of their own.
-- **What it changes.** It shows the expected P and K rise on every plan. When local tuning is on, it can only lower the dose, to keep a bed from crossing the "excessive" P line. It never loosens a safety limit (lead, arsenic, metals, bacteria, salts, season, yearly N cap). Turn it off with `rules.learning.enabled = false`.
-- **Size.** Each result is about 0.5 KB, so 10,000 results is about 5 MB, well inside GitHub's limits. Each share triggers a Vercel redeploy (about 1 to 2 minutes before it shows).
+
+### How the tuning works (`public/learn.js`)
+Everything starts from international averages and changes nothing until there is enough local data. Each tuned number is a cautious weighted average, `weight = n / (n + k)`, with `k` = `priorStrength` (10), raised when results disagree. It is worked out in three steps: all shared results, then sites with the same soil type, then this one site (each step needs its own minimum).
+
+| What is tuned | Evidence | Starts after | Effect (both directions) |
+|---|---|---|---|
+| Nitrogen dose | "How did the plants do on that digestate?" (hungry / healthy / too much), plus late-season (Aug to Nov) nitrate above 25 ppm counting as "too much" | 5 answers (2 for a site's own) | Up or down by at most `nAdjustMax` (30 %) |
+| P cap on P-rich soils | Soil P change between careful repeat tests, per lb P2O5 applied | 5 test pairs (2 for a site's own) | Cap scales 0.67x to 1.5x; medium-P beds are kept from crossing "excessive" |
+| Predicted P and K rise | Same test pairs | same | Shown on every plan |
+
+Never changed by tuning: lead, arsenic, digestate metals and bacteria, salts, season, the yearly total-N cap, per-dose limits, the P "stop" level. Turn tuning off with `rules.learning.enabled = false`. Starting values are derived from ~18 lb P2O5 and ~8 lb K2O per acre per ppm of soil test.
+
+### When the data file gets big
+Each result is about 0.6 KB and each site profile about 0.25 KB, so 10,000 results is about 6 MB. When `soil-records.json` passes about 5 MB, move older results to an archive file (for example `public/data/soil-records-2027.json`, same `{ "sites": [], "records": [] }` shape) and list it in the main file as `"archives": ["soil-records-2027.json"]`. The pages and the share function already read archives. Each share triggers a Vercel redeploy (about 1 to 2 minutes before it shows).
+
+## PPF batch library (`batches.html`)
+Every posted safety test is a batch. The library is searchable by batch name, lab or date and shows each batch's use-by date and status: OK to use, Do not use (above a safety limit), Do not use (past its use-by date), or Not tested yet. The use-by date is the `useBy` field (staff page or Pages CMS) or, if empty, the sample date plus `rules.batchShelfLife_days` (180, a guess). The calculator asks which batch the grower has; a failed or expired batch stops the plan (`rules.expiredBatchStops`, untick for a warning only).
 
 ## Editing content
 **With forms (recommended):** go to https://app.pagescms.org, sign in with GitHub, open this repository, pick a form, change values and Save. Pages CMS commits the change to GitHub, and Vercel republishes in under a minute.

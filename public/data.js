@@ -6,13 +6,18 @@
   Site.footer(P);
   const SL = window.SoilLearning;
   const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const [rawData, dataSettings] = await Promise.all([getJSON("data/soil-records.json"), getJSON("content/soil-data-settings.json")]);
-  const DATA = SL.applySettings(rawData || { sites: [], records: [] }, dataSettings || {});
+  const [rawData, dataSettings] = await Promise.all([SL.loadData(getJSON, "data/"), getJSON("content/soil-data-settings.json")]);
+  const DATA = SL.applySettings(rawData, dataSettings || {});
   const el = document.getElementById("data-page");
   const code = (new URLSearchParams(location.search).get("site") || "").toLowerCase();
   const COLS = [["pH", "pH"], ["nitrateN_ppm", "Nitrate-N ppm"], ["p_ppm", "P ppm", "p_band"], ["k_ppm", "K ppm", "k_band"], ["om_pct", "OM %", "om_band"], ["soilECe", "Salts EC"], ["lead_ppm", "Lead ppm", "lead_band"], ["arsenic_ppm", "Arsenic ppm"]];
   const cell = (v, k, b) => v[k] !== undefined ? esc(v[k]) : b && v[b] ? `<span class="muted">${esc(v[b])} (kit)</span>` : "—";
 
+  const profile = s => [s.neighborhood, s.soilType && s.soilType !== "unsure" ? s.soilType + " soil" : "soil type not sure", SL.SETTINGS[s.setting] || s.area].filter(Boolean).map(esc).join(" · ");
+  function nStatus(e) {
+    if (e.active) return `<li><strong>Nitrogen:</strong> tuned from how plants did (${esc(e.source)}): doses are ${e.factor >= 1 ? Math.round((e.factor - 1) * 100) + "% higher" : Math.round((1 - e.factor) * 100) + "% lower"} than the international starting point.</li>`;
+    return `<li><strong>Nitrogen:</strong> using international averages. Tuning starts after ${e.needed} shared results that say how plants did on a plan; ${e.count} so far.</li>`;
+  }
   function status(nut, e, label) {
     if (e.active) return `<li><strong>${label}:</strong> tuned to local data (${esc(e.source)}). Soil ${label.toLowerCase()} rises about ${e.value.toFixed(1)} ppm per lb applied per 100 sq ft (international starting value ${e.prior}).</li>`;
     return `<li><strong>${label}:</strong> using international averages. Local tuning starts after ${e.needed} careful repeat tests with digestate recorded; ${e.pairs} so far.</li>`;
@@ -22,22 +27,23 @@
     const site = SL.findSite(DATA, code);
     if (!site) { el.innerHTML = `<h1>Site not found</h1><p>No site has the code <strong>${esc(code)}</strong> yet. New results take about 2 minutes to appear. <a href="data.html">See all sites</a></p>`; return; }
     const recs = SL.siteRecords(DATA, code);
-    const est = SL.estimate(DATA, R, { site: code, area: site.area });
+    const est = SL.estimate(DATA, R, { site: code });
     const rows = recs.map(r => {
       const a = r.appliedSinceLast;
-      const app = !a ? "first test" : a.gallons === 0 ? "none" : `${esc(a.gallons)} gal on ${esc(a.area_sqft)} sq ft`;
+      const OUT = { hungry: "plants seemed hungry", healthy: "plants healthy", tooMuch: "too much (very leafy)" };
+      const app = !a ? "first test" : a.gallons === 0 ? "none" : `${esc(a.gallons)} gal on ${esc(a.area_sqft)} sq ft${r.outcome ? "; " + OUT[r.outcome] : ""}`;
       const note = r.exclude ? "Left out: " + esc(r.excludeReason || "by staff") : r.flags && r.flags.length ? "Not used for tuning: " + esc(r.flags.join("; ")) : "";
       return `<tr${r.exclude || (r.flags && r.flags.length) ? ' class="untested"' : ""}><td>${fmtDate(r.sampleDate)}</td>${COLS.map(([k, , b]) => `<td>${cell(r.values || {}, k, b)}</td>`).join("")}<td>${app}</td><td>${esc(r.notes || "")}${note ? `<br><small>${note}</small>` : ""}<br><small class="muted">id ${esc(r.id)}</small></td></tr>`;
     }).join("");
     el.innerHTML = `
       <h1>${esc(site.name)}</h1>
-      <p class="sub">${site.area ? esc(site.area) + " · " : ""}site code <strong class="code">${esc(site.code)}</strong> · first shared ${fmtDate(site.created)}</p>
+      <p class="sub">${profile(site)} · site code <strong class="code">${esc(site.code)}</strong> · first shared ${fmtDate(site.created)}</p>
       <p><a class="button" href="calculator.html?site=${encodeURIComponent(site.code)}">Open the calculator for this site</a></p>
       <h2>Soil tests over time</h2>
       ${recs.length ? `<div class="scroll"><table class="tox history"><tr><th>Sampled</th>${COLS.map(c => `<th>${c[1]}</th>`).join("")}<th>Digestate since last test</th><th>Notes</th></tr>${rows}</table></div>` : "<p>No results yet.</p>"}
       <h2>What the calculator uses here</h2>
-      <ul>${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
-      <p><small>Local data only ever makes the plan more careful about building up phosphorus. Safety limits (lead, arsenic, metals, bacteria, salts, season) never change.</small></p>
+      <ul>${nStatus(est.N)}${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
+      <p><small>Tuning can raise or lower doses, cautiously and within set limits. Safety limits (lead, arsenic, metals, bacteria, salts, season, yearly nitrogen cap) never change.</small></p>
       <p><a href="data.html">All sites</a></p>`;
     return;
   }
@@ -49,8 +55,8 @@
     <h1>Shared soil data</h1>
     <p class="sub">Gardeners and farmers who get careful soil test results can share them from the calculator ("I got good data!"). Repeat tests at the same site show how soil really changes after digestate, and help tune the calculator to local soils.</p>
     <h2>How far local tuning has got</h2>
-    <ul>${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
+    <ul>${nStatus(est.N)}${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
     <p><small>${(DATA.records || []).length} results shared from ${sites.length} sites. Shared results are public. Results with impossible numbers are refused, and big jumps are kept but left out of tuning.</small></p>
     <h2>Sites</h2>
-    ${sites.length ? `<table class="tox"><tr><th>Site</th><th>Area</th><th>Tests</th></tr>${sites.map(s => `<tr><td><a href="data.html?site=${encodeURIComponent(s.code)}">${esc(s.name)}</a></td><td>${esc(s.area || "")}</td><td>${count(s.code)}</td></tr>`).join("")}</table>` : "<p>No sites yet. Be the first: use the calculator, then tick \"I got good data!\".</p>"}`;
+    ${sites.length ? `<table class="tox"><tr><th>Site</th><th>Profile</th><th>Tests</th></tr>${sites.map(s => `<tr><td><a href="data.html?site=${encodeURIComponent(s.code)}">${esc(s.name)}</a></td><td>${profile(s)}</td><td>${count(s.code)}</td></tr>`).join("")}</table>` : "<p>No sites yet. Be the first: use the calculator, then tick \"I got good data!\".</p>"}`;
 })();

@@ -1,5 +1,6 @@
 /* "I got good data!" panel on the calculator page. Sends one soil test to /api/share-results.
- * Shared results are public on the site (site name, rough area, soil numbers), so no personal details are asked for. */
+ * Shared results are public on the site (site profile, soil numbers), so no personal details are asked for.
+ * A "site" is one garden, yard, bed or field, with its own profile and testing history. */
 window.ShareResults = (function () {
   const API = "/api/share-results";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -12,10 +13,11 @@ window.ShareResults = (function () {
     const box = document.getElementById("share");
     let ticket = "";
     const L = (R && R.learning) || {};
-    const areas = Array.isArray(L.areas) ? L.areas : [];
+    const SL = window.SoilLearning;
+    const radios = (name, obj, checked) => Object.entries(obj).map(([v, t]) => `<label class="radio"><input type="radio" name="${name}" value="${v}"${v === checked ? " checked" : ""}> ${esc(t)}</label>`).join("");
     const known = mySites();
     const preset = site ? site.code : (known[0] && known[0].code) || "";
-    const sitesList = (DATA.sites || []).map(s => `<option value="${esc(s.code)}">${esc(s.name)}${s.area ? " (" + esc(s.area) + ")" : ""}</option>`).join("");
+    const sitesList = (DATA.sites || []).map(s => `<option value="${esc(s.code)}">${esc(s.name)}${s.neighborhood ? " (" + esc(s.neighborhood) + ")" : ""}</option>`).join("");
 
     box.innerHTML = `
       <h2>I got good data!</h2>
@@ -33,9 +35,15 @@ window.ShareResults = (function () {
             <small>Your site code was shown when you first shared, and is on the site's history page.</small>
           </div>
           <div id="share-new">
+            <p><small>A site is one garden bed, yard or field. Soil can change from yard to yard, so each site gets its own profile and its own history.</small></p>
             <label>Site name <input type="text" name="siteName" maxlength="60" placeholder="e.g. South Park P-Patch, bed 4"></label>
             <small>Use a garden, farm or bed name. No street addresses, names of people or phone numbers.</small>
-            <label>Area <select name="siteArea"><option value="">Choose</option>${areas.map(a => `<option>${esc(a)}</option>`).join("")}</select></label>
+            <label>Neighborhood (optional) <input type="text" name="neighborhood" maxlength="40" placeholder="e.g. South Park"></label>
+            <div class="share-q"><strong>What kind of soil do you think it is?</strong>
+              <small>Quick test: wet a spoonful of soil and squeeze it between thumb and finger. Gritty and falls apart = sandy. Sticky, makes a long ribbon = clay. In between = loamy.</small>
+              ${radios("soilType", SL.SOIL_TYPES, "unsure")}</div>
+            <label>What is it? <select name="setting">${Object.entries(SL.SETTINGS).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select></label>
+            <label>History <select name="history"><option value="newBed">New, or few years of compost/amendments</option><option value="establishedBed">Years of compost/amendments</option></select></label>
           </div>
         </fieldset>
         <fieldset>
@@ -53,6 +61,12 @@ window.ShareResults = (function () {
           <div id="share-applied" hidden>
             <label>Total undiluted digestate applied (gallons) <input type="number" name="gallons" min="0" step="any"></label>
             <label>On how many square feet? <input type="number" name="appliedArea" min="1" step="any"></label>
+            <div class="share-q"><strong>How did the plants do on that digestate?</strong>
+              <label class="radio"><input type="radio" name="outcome" value="hungry"> Pale, yellow or slow: they seemed hungry</label>
+              <label class="radio"><input type="radio" name="outcome" value="healthy"> Healthy</label>
+              <label class="radio"><input type="radio" name="outcome" value="tooMuch"> Very dark and leafy, few flowers or fruit: too much</label>
+              <label class="radio"><input type="radio" name="outcome" value="" checked> Not sure, or I didn't follow the calculator's plan</label>
+            </div>
           </div>
         </fieldset>
         <label>Anything unusual? (optional) <input type="text" name="notes" maxlength="300" placeholder="e.g. flooded in March, added compost too"></label>
@@ -90,15 +104,21 @@ window.ShareResults = (function () {
         ticket, website: f.elements.website.value,
         siteCode: kind === "old" ? f.elements.siteCode.value.trim() : "",
         siteName: kind === "new" ? f.elements.siteName.value.trim() : "",
-        siteArea: kind === "new" ? f.elements.siteArea.value : "",
+        profile: kind === "new" ? {
+          neighborhood: f.elements.neighborhood.value.trim(),
+          soilType: (f.querySelector("input[name=soilType]:checked") || {}).value || "unsure",
+          setting: f.elements.setting.value, history: f.elements.history.value,
+        } : null,
         sampleDate: f.elements.sampleDate.value, kit: kitSlug, crop: soil.crop, values,
         quality: { followedInstructions: f.elements.followedInstructions.checked, mixedSpots: f.elements.mixedSpots.checked, sameSpotsAndDepth: f.elements.sameSpotsAndDepth.checked },
         notes: f.elements.notes.value,
       };
       if (ak === "none") body.appliedSinceLast = { gallons: 0, area_sqft: Number(f.elements.appliedArea.value) || soil.area_sqft, digestate: D };
-      if (ak === "some") body.appliedSinceLast = { gallons: f.elements.gallons.value, area_sqft: f.elements.appliedArea.value, digestate: D };
+      if (ak === "some") {
+        body.appliedSinceLast = { gallons: f.elements.gallons.value, area_sqft: f.elements.appliedArea.value, digestate: D };
+        body.outcome = (f.querySelector("input[name=outcome]:checked") || {}).value || "";
+      }
       if (kind === "old" && !body.siteCode) { msg.innerHTML = `<span class="error">Type your site code, or choose "This is a new site".</span>`; return; }
-      if (kind === "new" && !body.siteArea) { msg.innerHTML = `<span class="error">Please choose an area.</span>`; return; }
 
       const btn = box.querySelector("#share-button");
       btn.disabled = true; msg.textContent = "Sharing…";

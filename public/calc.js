@@ -43,6 +43,26 @@
     return { items, failed, overall };
   }
 
+  // ---- PPF batch library: each lab result is one batch; use-by date = useBy, or sample date + shelf life ----
+  const batchKey = s => `${String(s.sampleDate || "").slice(0, 10)}|${s.batchName || ""}`;
+  function useByDate(s, R) {
+    if (s.useBy) return String(s.useBy).slice(0, 10);
+    const days = R.batchShelfLife_days;
+    if (!s.sampleDate || !has(days)) return "";
+    const d = new Date(String(s.sampleDate).slice(0, 10) + "T12:00:00");
+    d.setDate(d.getDate() + Number(days));
+    return d.toISOString().slice(0, 10);
+  }
+  // status: "fail" (above a limit), "expired", "untested", "ok"
+  function batchStatus(s, R, today) {
+    const ev = evaluateScreen(s, R);
+    const useBy = useByDate(s, R);
+    const expired = !!useBy && today > useBy;
+    const status = ev.failed.length ? "fail" : expired ? "expired" : ev.overall === "untested" && !s.reportUrl ? "untested" : "ok";
+    return { key: batchKey(s), useBy, expired, status, ev };
+  }
+  const todayStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
   function calculate(soil, dig, R, tox, local) {
     const stops = [], warnings = [], notes = [];
     soil = { ...soil };
@@ -78,12 +98,18 @@
       if (soil.lead_ppm > R.soilLead_ppm.stop) stops.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.stop} ppm. Do not grow food in this native soil. Contact King County and WA Ecology soil safety programs.`);
       else if (soil.lead_ppm > R.soilLead_ppm.advise) warnings.push(`Soil lead (${soil.lead_ppm} ppm) is above ${R.soilLead_ppm.advise} ppm. Grow food in raised beds filled with clean imported soil.`);
     }
-    const latest = latestScreen(tox);
+    const chosen = soil.batchKey ? ((tox && tox.screens) || []).find(x => batchKey(x) === soil.batchKey) || null : null;
+    const latest = chosen || latestScreen(tox);
+    const which = chosen ? `Your batch${chosen.batchName ? " (" + chosen.batchName + ")" : ""}` : "The latest safety test";
     const metals = (latest && latest.metals_mgPerKgDM) || dig.metals_mgPerKgDM || {};
     if (latest) {
       const ev = evaluateScreen(latest, R);
       const bad = ev.failed.filter(i => i.group === "Bacteria");
-      if (bad.length) stops.push(`The latest safety test (${String(latest.sampleDate).slice(0, 10)}) found ${bad.map(i => i.name).join(" and ")} above the safe limit. Do not use this digestate until a new test passes.`);
+      if (bad.length) stops.push(`${which}, sampled ${String(latest.sampleDate).slice(0, 10)}, had ${bad.map(i => i.name).join(" and ")} above the safe limit. Do not use this digestate${chosen ? "" : " until a new test passes"}.`);
+      if (chosen) {
+        const st = batchStatus(chosen, R, soil.today || todayStr());
+        if (st.expired) (R.expiredBatchStops === false ? warnings : stops).push(`${which} was past its use-by date (${st.useBy}). Old digestate loses nitrogen and may grow bacteria again. ${R.expiredBatchStops === false ? "Use it only on flowers, lawns or paths." : "Do not use it. Ask DVSA for a fresh batch."}`);
+      } else notes.push("Choose your PPF batch (from the label) to check its own safety test and use-by date.");
     } else notes.push("No safety test results have been posted for the digestate yet.");
     for (const [m, lim] of Object.entries(R.digestateMetalLimits_mgPerKgDM)) {
       if (has(metals[m]) && metals[m] > lim) stops.push(`Digestate ${m} (${metals[m]} mg/kg) is above the EPA "exceptional quality" limit of ${lim} mg/kg. Do not use this batch.`);
@@ -138,7 +164,16 @@
     else if (respCredit !== null) { bioCredit = respCredit; bioCreditFrom = "respiration"; }
     else if (omCredit !== null) { bioCredit = omCredit; bioCreditFrom = "organic matter"; }
 
-    const netN = Math.max(0, need - nitrateCredit - bioCredit);
+    // Local tuning (learn.js) from how plants did on earlier plans: can raise or lower the N still needed.
+    // Inactive until enough shared results exist; the yearly N cap and per-dose limits below still apply.
+    const L = R.learning || {};
+    const learnOn = L.enabled !== false;
+    const nLocal = learnOn && local && local.N && local.N.active ? local.N : null;
+    const nFactor = nLocal ? nLocal.factor : 1;
+    const netNBase = Math.max(0, need - nitrateCredit - bioCredit);
+    const netN = netNBase * nFactor;
+    if (nLocal && Math.abs(nFactor - 1) >= 0.005 && netNBase > 0)
+      notes.push(`Growers' shared results (${nLocal.source}) suggest ${nFactor > 1 ? "plants here need more" : "plants here need less"} nitrogen than the international average, so the nitrogen dose is ${Math.round(Math.abs(nFactor - 1) * 100)}% ${nFactor > 1 ? "higher" : "lower"}.`);
 
     // PAN per liter of digestate
     const nh4 = has(dig.ammoniumN_gPerL) ? dig.ammoniumN_gPerL : dig.totalN_gPerL * R.defaultAmmoniumShare;
@@ -165,20 +200,22 @@
     const p2o5 = has(dig.P2O5_gPerL) ? dig.P2O5_gPerL : has(dig.P_gPerL) ? dig.P_gPerL * 2.29 : 0;
     const k2o  = has(dig.K2O_gPerL)  ? dig.K2O_gPerL  : has(dig.K_gPerL)  ? dig.K_gPerL * 1.20 : 0;
     const P = R.soilP_ppm;
+    const pResp = local && local.P ? local.P : { value: L.pResponse_ppmPerLb_per100sqft || 24.2, active: false, source: "international averages" };
+    const pLocalOn = learnOn && pResp.active;
     let pBand = "unknown";
     if (has(soil.p_ppm)) pBand = soil.p_ppm > P.stop ? "very excessive" : soil.p_ppm > P.excessive ? "excessive" : soil.p_ppm > P.high ? "high" : soil.p_ppm < P.low ? "low" : "medium";
     if (pBand === "very excessive") stops.push(`Soil phosphorus (${soil.p_ppm} ppm) is far too high. Do not add digestate; use a phosphorus-free nitrogen source and retest. Extra P can wash into the Duwamish.`);
     else if ((pBand === "high" || pBand === "excessive") && p2o5 > 0) {
-      const capL = (R.maxP2O5_lb_per100sqft[pBand] * G_PER_LB) / p2o5;
+      // If local soils build P slower (or faster) than average, the cap scales, within pCapScale limits.
+      const prior = L.pResponse_ppmPerLb_per100sqft || 24.2;
+      const scale = pLocalOn ? Math.max(L.pCapScaleMin ?? 0.67, Math.min(L.pCapScaleMax ?? 1.5, prior / pResp.value)) : 1;
+      const capL = (R.maxP2O5_lb_per100sqft[pBand] * scale * G_PER_LB) / p2o5;
       if (capL < L100) { L100 = capL; limitedBy = "phosphorus"; notes.push("Soil phosphorus is already " + pBand + ", so the dose is capped. Make up any nitrogen shortfall with a low-phosphorus source."); }
     }
 
-    // Local soil data (learn.js): how much soil P actually rises per lb of P2O5 applied.
-    // Until enough good repeat tests exist, local is inactive and nothing here changes the dose.
-    const L = R.learning || {};
-    const pResp = local && local.P ? local.P : { value: L.pResponse_ppmPerLb_per100sqft || 24.2, active: false, source: "international averages" };
+    // Local soil data: keep a medium-P bed from being pushed over the "excessive" line, using how fast P really builds here.
     const kResp = local && local.K ? local.K : { value: L.kResponse_ppmPerLb_per100sqft || 54.4, active: false, source: "international averages" };
-    if (pResp.active && L.enabled !== false && has(soil.p_ppm) && p2o5 > 0 && pBand !== "very excessive") {
+    if (pLocalOn && pBand === "medium" && has(soil.p_ppm) && p2o5 > 0 && pBand !== "very excessive") {
       const roomPpm = Math.max(0, P.excessive - soil.p_ppm);
       const capL = (roomPpm / pResp.value) * G_PER_LB / p2o5;
       if (capL < L100) {
@@ -261,11 +298,12 @@
       pathogenClass: cls, harvestDays: isFood ? harvestDays : 0, isFood,
       provisional, isProvisional: provisional.length > 0, foodBedRestricted,
       projectedPRise_ppm: round(projectedPRise_ppm, 1), projectedKRise_ppm: round(projectedKRise_ppm, 1),
-      projectionSource: pResp.source, localDataActive: !!pResp.active
+      projectionSource: pResp.source, localDataActive: !!(pLocalOn || nLocal),
+      nFactor: round(nFactor, 2), netNBase_lb100: round(netNBase, 3), nSource: nLocal ? nLocal.source : "international averages"
     };
   }
 
-  const api = { calculate, MONTHS, latestScreen, evaluateScreen };
+  const api = { calculate, MONTHS, latestScreen, evaluateScreen, batchKey, useByDate, batchStatus };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DigestateCalc = api;
 })(this);

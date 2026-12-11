@@ -325,12 +325,13 @@
     "minK2OApplied_lb100": 0.02,
     "pResponse_ppmPerLb_per100sqft": 24.2,
     "kResponse_ppmPerLb_per100sqft": 54.4,
-    "areas": [
-      "South Park",
-      "Georgetown",
-      "Elsewhere in Seattle",
-      "Elsewhere in King County",
-      "Outside King County"
-    ]
-  }
+    "minOutcomesToStart": 5,
+    "minOutcomesForSite": 2,
+    "nAdjustMax": 0.3,
+    "highResidualNitrate_ppm": 25,
+    "pCapScaleMin": 0.67,
+    "pCapScaleMax": 1.5
+  },
+  "batchShelfLife_days": 180,
+  "expiredBatchStops": true
 }

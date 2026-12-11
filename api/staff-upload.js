@@ -88,6 +88,7 @@ module.exports = async function handler(req, res) {
     const entry = { sampleDate, reportDate: isDate(b.reportDate) ? b.reportDate : new Date().toISOString().slice(0, 10) };
     const batchName = text(b.batchName, 80), lab = text(b.lab, 80), notes = text(b.notes, 600);
     if (batchName) entry.batchName = batchName;
+    if (isDate(b.useBy) && b.useBy >= sampleDate) entry.useBy = b.useBy;
     if (lab) entry.lab = lab;
     const ecoli = num(b.ecoli);
     if (Number.isNaN(ecoli)) return send(400, { ok: false, message: "The E. coli box should hold a number only, like 10." });

@@ -14,11 +14,11 @@
   // ---- Shared soil data (learn.js). Missing or broken data file just means "no local data yet". ----
   const SL = window.SoilLearning;
   const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const [rawData, dataSettings] = await Promise.all([getJSON("data/soil-records.json"), getJSON("content/soil-data-settings.json")]);
-  const DATA = SL.applySettings(rawData || { sites: [], records: [] }, dataSettings || {});
+  const [rawData, dataSettings] = await Promise.all([SL.loadData(getJSON, "data/"), getJSON("content/soil-data-settings.json")]);
+  const DATA = SL.applySettings(rawData, dataSettings || {});
   const siteParam = (new URLSearchParams(location.search).get("site") || "").toLowerCase();
   const thisSite = siteParam ? SL.findSite(DATA, siteParam) : null;
-  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code, area: thisSite.area } : {});
+  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code } : {});
 
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
@@ -34,7 +34,7 @@
   if (thisSite) {
     const n = SL.siteRecords(DATA, thisSite.code).length;
     document.getElementById("kit-box").insertAdjacentHTML("beforeend",
-      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.area ? " · " + esc(thisSite.area) : ""} · ${n} shared test${n === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">see this site's history</a>`);
+      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.soilType && SL.SOIL_TYPES[thisSite.soilType] ? " · " + esc(thisSite.soilType) + " soil" : ""} · ${n} shared test${n === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">see this site's history</a>`);
   }
 
   // Show/hide fields and pick number vs band for each one
@@ -92,6 +92,17 @@
        <dt>Pathogen status</dt><dd>${esc(classLabel[D.pathogenClass] || D.pathogenClass)}</dd>
      </dl>`;
 
+  // ---- Which PPF batch? (batch library = every posted safety test) ----
+  const STATUS_TEXT = { ok: "OK to use", fail: "DO NOT USE: above a safety limit", expired: "DO NOT USE: past use-by date", untested: "not tested yet" };
+  const batches = [...(T.screens || [])].sort((a, b) => String(b.sampleDate || "").localeCompare(String(a.sampleDate || "")))
+    .map(x => ({ s: x, st: DigestateCalc.batchStatus(x, R, new Date().toISOString().slice(0, 10)) }));
+  const wantBatch = new URLSearchParams(location.search).get("batch") || "";
+  document.getElementById("digestate-info").insertAdjacentHTML("afterbegin", batches.length ? `
+    <label>Which PPF batch do you have? <small>The batch name and date are on the container label. <a href="batches.html">Look it up in the batch library</a>.</small>
+      <select name="batchKey" id="batchKey"><option value="">I don't know</option>${batches.map(({ s: x, st }) =>
+        `<option value="${esc(st.key)}"${st.key === wantBatch ? " selected" : ""}>${esc(x.batchName || "Unnamed batch")} · sampled ${esc(String(x.sampleDate).slice(0, 10))} · ${STATUS_TEXT[st.status]}</option>`).join("")}</select>
+    </label>` : "");
+
   document.getElementById("fill-example").addEventListener("click", e => {
     e.preventDefault();
     const ex = { pH: 6.5, nitrateN_ppm: 10, p_ppm: 30, k_ppm: 200, om_pct: 4, soilECe: 0.6, co2Burst_ppm: 60, microbialBiomass: 250, lead_ppm: 80, arsenic_ppm: 10 };
@@ -116,6 +127,7 @@
       p_band: band("p_band"), k_band: band("k_band"), om_band: band("om_band"), lead_band: band("lead_band"),
       co2Burst_ppm: num("co2Burst_ppm"), microbialBiomass: num("microbialBiomass"),
       soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm"),
+      batchKey: form.elements.batchKey ? form.elements.batchKey.value : "",
       location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
     lastSoil = soil;
@@ -178,6 +190,7 @@
           <tr><td>Crop nitrogen need (${esc(r.cropGroup)} feeder)</td><td>${r.need_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Minus nitrate already in soil</td><td>${r.nitrateCredit_lb100}</td></tr>
           <tr><td>Minus N the soil will release (from ${r.bioCreditFrom})</td><td>${r.bioCredit_lb100}</td></tr>
+          ${r.nFactor !== 1 ? `<tr><td>Local tuning from growers' results (${esc(r.nSource)})</td><td>× ${r.nFactor}</td></tr>` : ""}
           <tr><td>N still needed</td><td>${r.netN_lb100} lb N /100 sq ft</td></tr>
           <tr><td>Plant-available N in digestate with your method (keeps ${Math.round(r.methodR * 100)}% of ammonium)</td><td>${r.pan_gPerL} g/L</td></tr>
           <tr><td>Dose set by</td><td>${esc(r.limitedBy)}</td></tr>

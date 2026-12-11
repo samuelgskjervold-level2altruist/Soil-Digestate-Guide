@@ -132,3 +132,12 @@ table.history td, table.history th { white-space:nowrap; font-size:.9rem; }
 table.history td:last-child { white-space:normal; min-width:12rem; }
 .muted { color:#777; }
 @media print { .share { display:none; } }
+.share-q { margin:.6rem 0 .9rem; }
+.share-q small { margin:.2rem 0 .3rem; }
+
+/* ---------- PPF batch library ---------- */
+.batch-card { background:var(--card); border:1px solid var(--border); border-left:6px solid #1d5e2a; border-radius:8px; padding:.7rem 1rem; margin:.8rem 0; }
+.batch-card.fail, .batch-card.expired { border-left-color:#b3261e; }
+.batch-card.untested { border-left-color:#999; }
+.batch-card h3 { margin:.1rem 0 .3rem; }
+#batch-search { max-width:480px; }

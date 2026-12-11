@@ -52,6 +52,12 @@ content:
     - name: batchName
       label: Digestate batch
       type: string
+    - name: useBy
+      label: Use-by date (optional; empty = sample date + shelf life in the rules)
+      type: date
+      options:
+        format: yyyy-MM-dd
+      default: ''
     - name: lab
       label: Lab name
       type: string
@@ -651,6 +657,12 @@ content:
   - name: unknownSaltsRateFactor
     label: Rate multiplier when soil salts are unknown (0–1) [Guess]
     type: number
+  - name: batchShelfLife_days
+    label: PPF shelf life in days, used when a batch has no use-by date [Guess]
+    type: number
+  - name: expiredBatchStops
+    label: Stop the calculator for batches past their use-by date (untick = warning only)
+    type: boolean
   - name: learning
     label: Shared soil data tuning (see README "Shared soil data")
     type: object
@@ -685,10 +697,24 @@ content:
     - name: kResponse_ppmPerLb_per100sqft
       label: 'Starting value: soil K rise (ppm) per lb K2O per 100 sq ft [Derived: ~8 lb K2O/acre per ppm]'
       type: number
-    - name: areas
-      label: Areas people can choose for a new site
-      type: string
-      list: true
+    - name: minOutcomesToStart
+      label: '"How did plants do" answers needed before nitrogen tuning starts'
+      type: number
+    - name: minOutcomesForSite
+      label: Answers at one site before that site gets its own nitrogen tuning
+      type: number
+    - name: nAdjustMax
+      label: Most nitrogen tuning can change a dose (0.3 = up or down 30%)
+      type: number
+    - name: highResidualNitrate_ppm
+      label: Late-season (Aug-Nov) nitrate above this counts as "too much" (ppm)
+      type: number
+    - name: pCapScaleMin
+      label: Phosphorus cap can shrink to this share of normal (P-rich soils)
+      type: number
+    - name: pCapScaleMax
+      label: Phosphorus cap can grow to this share of normal (P-rich soils)
+      type: number
 - name: home
   label: Home page
   type: file
