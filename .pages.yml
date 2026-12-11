@@ -254,6 +254,35 @@ content:
     label: '"Did you know?" soil tips shown above each plan (one picked at random)'
     type: text
     list: true
+  - name: contact
+    label: Footer contact line (every page)
+    type: string
+  - name: contactUrl
+    label: 'Contact link: an email as mailto:name@example.org, a phone as tel:+12065550100, or a web page'
+    type: string
+- name: translations
+  label: Translations (Español, Tiếng Việt) - drafts, need native-speaker review
+  type: file
+  path: public/content/translations.json
+  format: json
+  fields:
+  - name: note
+    label: Note
+    type: text
+  - name: strings
+    label: 'Rows: the English text exactly as on the site ({#} = any number), and its translations'
+    type: object
+    list: true
+    fields:
+    - name: en
+      label: English
+      type: text
+    - name: es
+      label: Español
+      type: text
+    - name: vi
+      label: Tiếng Việt
+      type: text
 - name: rules
   label: Application rules (advanced)
   type: file

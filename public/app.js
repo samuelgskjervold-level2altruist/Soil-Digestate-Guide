@@ -85,6 +85,7 @@
   // Location questions (arsenic)
   document.querySelectorAll(".loc").forEach(div => {
     const q = div.dataset.q;
+    div.setAttribute("role", "radiogroup"); div.setAttribute("aria-label", div.textContent.trim());
     div.innerHTML = `<span>${esc(div.textContent)}</span><span class="choices">${["yes", "no", "unsure"].map(v =>
       `<label><input type="radio" name="loc_${q}" value="${v}"> ${v === "unsure" ? "Not sure" : v[0].toUpperCase() + v.slice(1)}</label>`).join("")}</span>`;
   });
@@ -270,6 +271,14 @@
     return `<details class="inline why"><summary>Why ${r.harvestDays} days?</summary>${body}<p><small><a href="index.html#safety">See the safety tests</a></small></p></details>`;
   }
 
+  // Gallons in things people have at home: cups, gallon jugs, five-gallon buckets (to the nearest half).
+  function everyday(gal) {
+    const half = x => Math.max(0.5, Math.round(x * 2) / 2);
+    if (gal < 1) { const c = half(gal * 16); return `about ${c} cup${c > 1 ? "s" : ""}`; }
+    if (gal < 5) { const j = half(gal); return `about ${j} gallon jug${j > 1 ? "s" : ""}`; }
+    const b = half(gal / 5); return `about ${b} five-gallon bucket${b > 1 ? "s" : ""}`;
+  }
+
   function render(r, status) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
     const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
@@ -282,7 +291,7 @@
       <div class="plan-card">
         <p class="big">Apply <strong>${r.totalDigestate_gal} gal</strong> of PPF to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"}, in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
         <ul class="plan-lines">
-          <li><span>Each dose</span> ${r.perApp_gal} gal PPF + ${r.perAppWater_gal} gal water (1 : ${r.dilutionParts})</li>
+          <li><span>Each dose</span> ${r.perApp_gal} gal PPF <small class="everyday">(<span>${everyday(r.perApp_gal)}</span>)</small> + ${r.perAppWater_gal} gal water <small class="everyday">(<span>${everyday(r.perAppWater_gal)}</span>)</small> (1 : ${r.dilutionParts})</li>
           <li><span>When</span> ${shortTiming(r)}</li>
           <li><span>Then</span> water it in or rake it in within 1 hour</li>
           ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose ${harvestWhy(r)}</li>` : ""}
@@ -291,8 +300,8 @@
       steps = `
       <details><summary>Step-by-step instructions</summary>
       <ol class="steps">
-        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF.</li>
-        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part PPF to ${r.dilutionParts} parts water).</li>
+        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF, <span>${everyday(r.perApp_gal)}</span>.</li>
+        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water, <span>${everyday(r.perAppWater_gal)}</span> <span>(1 part PPF to ${r.dilutionParts} parts water).</span></li>
         ${timingSteps(r)}
         <li>Water the bed lightly first so the soil is moist. Don't apply on top of straw mulch.</li>
         <li>Pour the mix evenly onto the soil, not on leaves or anything you will eat.</li>

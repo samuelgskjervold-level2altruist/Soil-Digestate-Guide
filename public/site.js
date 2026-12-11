@@ -20,11 +20,14 @@ window.Site = (function () {
     const links = [["index.html", "Home"], ["kits.html", "Soil test kits"], ["calculator.html", "Calculator"], ["batches.html", "PPF batches"], ["data.html", "Shared soil data"]];
     el.innerHTML = `
       <a class="brand" href="index.html">${H.logoUrl ? `<img src="${esc(H.logoUrl)}" alt="" class="logo">` : ""}<span>${esc(H.siteName || "DVSA Soil & Digestate")}</span></a>
-      <nav>${links.map(([href, label]) => `<a href="${href}"${href === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+      <nav aria-label="Main">${links.map(([href, label]) => `<a href="${href}"${href === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+      ${window.I18n ? I18n.switcher() : ""}`;
   }
   function footer(P) {
     const el = document.getElementById("site-footer");
     if (el && P.footer) el.querySelector(".footer-text").textContent = P.footer;
+    // "Questions? Contact DVSA" (Pages CMS: Calculator page > contact text and link)
+    if (el && P.contact) el.insertAdjacentHTML("beforeend", `<p class="contact">${P.contactUrl ? `<a href="${esc(P.contactUrl)}">${esc(P.contact)}</a>` : `${esc(P.contact)} (contact details coming soon)`}</p>`);
   }
 
   const LABEL = { reportOnly: "Lab report posted: open the PDF to see the results", pass: "Within safe limits", fail: "Above a safe limit", partial: "Within limits so far (some tests not done)", untested: "Not tested yet", noLimit: "No set limit" };

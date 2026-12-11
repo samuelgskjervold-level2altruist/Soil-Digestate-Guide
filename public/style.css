@@ -188,3 +188,20 @@ details.inline summary { display:inline; cursor:pointer; color:var(--green); }
 .plan-lines details.why summary { cursor:pointer; color:var(--green); font-size:.85rem; }
 .plan-lines details.why p { margin:.35rem 0; }
 @media (max-width:600px) { .plan-lines details.why { margin-left:0; } }
+/* Everyday units next to gallons */
+small.everyday { display:inline; color:var(--muted); font-size:.9em; }
+/* Language switch */
+.lang { display:flex; gap:.2rem; flex-wrap:wrap; }
+.lang button.link { min-height:44px; padding:.4rem .6rem; font-size:.95rem; font-weight:500; text-decoration:none; border-radius:6px; }
+.lang button.link[aria-pressed="true"] { font-weight:700; text-decoration:underline; }
+.site-footer .contact { margin-top:.3rem; }
+/* Accessibility: big tap targets, visible keyboard focus, readable grey text */
+button, .button { min-height:44px; }
+button.link { min-height:32px; padding:.3rem 0; }
+.site-header nav a { display:inline-block; padding:.6rem .5rem; min-height:44px; }
+input[type=checkbox], input[type=radio] { min-width:20px; min-height:20px; }
+.loc .choices label, .inline-radios label { padding:.35rem 0; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:3px solid #1a5fb4; outline-offset:2px; }
+footer, .site-footer { color:#555; }
+.plan-lines small.everyday span { display:inline; min-width:0; font-weight:inherit; color:inherit; }
+.plan-lines details.why { display:block; }
