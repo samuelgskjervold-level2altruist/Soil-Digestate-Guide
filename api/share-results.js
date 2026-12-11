@@ -144,6 +144,16 @@ module.exports = async function handler(req, res) {
     if (record.appliedSinceLast && record.appliedSinceLast.gallons === 0 && b.comparison === true) record.comparison = true;
     const amend = (Array.isArray(b.amendmentsSinceLast) ? b.amendmentsSinceLast : []).filter(x => Object.keys(Learn.AMENDMENTS).includes(x));
     if (amend.length) record.amendmentsSinceLast = [...new Set(amend)];
+    // The advice this person was given, and which rules version made it (so research can separate model versions).
+    if (b.plan && typeof b.plan === "object") {
+      const P = b.plan, n = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 1000) / 1000);
+      record.plan = {
+        modelVersion: text(P.modelVersion, 40), nBaseFactor: n(P.nBaseFactor) ?? 1, stopped: P.stopped === true,
+        totalGallons: n(P.totalGallons), applications: n(P.applications), perAppGallons: n(P.perAppGallons), dilutionParts: n(P.dilutionParts),
+        nFactor: n(P.nFactor) ?? 1, localDataActive: P.localDataActive === true, projectedPRise_ppm: n(P.projectedPRise_ppm), projectedKRise_ppm: n(P.projectedKRise_ppm),
+        limitedBy: text(P.limitedBy, 80), provisional: P.provisional === true,
+      };
+    }
     record.consent = { publicAndResearch: true, on: today() };
     const notes = text(b.notes, 300);
     if (notes) record.notes = notes;

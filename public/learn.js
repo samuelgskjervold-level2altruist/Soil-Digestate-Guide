@@ -54,6 +54,10 @@
     highResidualNitrate_ppm: 25,
     pCapScaleMin: 0.67,
     pCapScaleMax: 1.5,
+    nBaseFactor: 1,       // staff-approved, from a model check: multiplies everyone's nitrogen need (0.7-1.3)
+    auditEvery: 100,      // a public model check every this many shared tests
+    auditMinPairs: 10,    // fewer comparisons than this = no suggestion yet
+    auditMaxStep: 0.25,   // one check suggests at most a 25% change
     minPairsToStart: 5,
     minPairsForSite: 2,
     priorStrength: 10,
@@ -175,11 +179,21 @@
   }
 
   // How the plants did on the last plan: -1 hungry, 0 fine, +1 too much (a high late-season nitrate test also counts as +1).
-  function nSignals(data, R) {
+  // Only answers about plans made with today's nitrogen baseline count: once staff adopt a new
+  // baseline from a model check, older answers are already "in" it and must not push it twice.
+  const nBase = R => Math.max(0.7, Math.min(1.3, Number(settings(R).nBaseFactor) || 1));
+  const planBase = rec => (rec && rec.plan && Number(rec.plan.nBaseFactor)) || 1;
+  function previousAtSite(data, r) {
+    return ((data && data.records) || []).filter(x => x.site === r.site && String(x.sampleDate) < String(r.sampleDate))
+      .sort((a, b) => String(b.sampleDate).localeCompare(String(a.sampleDate)))[0] || null;
+  }
+  function nSignals(data, R, opts) {
     const S = settings(R);
     const out = [];
+    const base = nBase(R);
     for (const r of (data && data.records) || []) {
       if (!usable(r) || !r.appliedSinceLast || !(r.appliedSinceLast.gallons > 0)) continue;
+      if (!(opts && opts.anyBase) && Math.abs(planBase(previousAtSite(data, r)) - base) > 0.005) continue;
       let v = OUTCOMES[r.outcome];
       const month = Number(String(r.sampleDate).slice(5, 7));
       if (has(r.values && r.values.nitrateN_ppm) && r.values.nitrateN_ppm > S.highResidualNitrate_ppm && month >= 8 && month <= 11) v = 1;
@@ -187,6 +201,81 @@
       out.push({ site: r.site, soil: siteSoilType(data, r.site), value: v });
     }
     return out;
+  }
+
+  // ---------- model check ("audit") ----------
+  // Compares what the starting model predicted with what soils and plants actually did, across ALL shared
+  // tests, and suggests new starting values. It only suggests: staff adopt a change by editing the rules
+  // in Pages CMS. upTo = only the first N shared tests (in the order they were shared), for milestone checks.
+  function audit(data, R, opts) {
+    const S = settings(R);
+    opts = opts || {};
+    const recs = ((data && data.records) || []).slice(0, opts.upTo || undefined);
+    const d = { ...data, records: recs };
+    const pr = pairs(d, R);
+    const step = v => Math.max(1 - S.auditMaxStep, Math.min(1 + S.auditMaxStep, v));
+    const out = { tests: recs.length, modelVersion: R && R.version, every: S.auditEvery, minPairs: S.auditMinPairs };
+    for (const [nut, model] of [["P", S.pResponse_ppmPerLb_per100sqft], ["K", S.kResponse_ppmPerLb_per100sqft]]) {
+      const list = pr[nut].map(x => x.value);
+      const e = { pairs: list.length, model, ready: list.length >= S.auditMinPairs };
+      if (list.length) {
+        e.measured = round(median(list), 1);
+        e.bias_pct = Math.round((median(list) / model - 1) * 100); // + = soils rose more than predicted
+      }
+      if (e.ready) {
+        const sh = shrink(list, model, S);
+        e.suggested = round(model * step(sh.value / model), 1);
+        e.change_pct = Math.round((e.suggested / model - 1) * 100);
+      }
+      out[nut] = e;
+    }
+    const sig = nSignals(d, R).map(x => x.value);
+    const base = nBase(R);
+    const n = { answers: sig.length, current: base, ready: sig.length >= S.auditMinPairs };
+    if (sig.length) {
+      n.hungry = sig.filter(v => v < 0).length; n.healthy = sig.filter(v => v === 0).length; n.tooMuch = sig.filter(v => v > 0).length;
+    }
+    if (n.ready) {
+      const sh = shrink(sig, 0, { ...S, useMean: true });
+      const max = Math.max(0, Math.min(0.5, Number(S.nAdjustMax) || 0));
+      n.suggested = round(Math.max(0.7, Math.min(1.3, base * step(1 - sh.value * max))), 2);
+      n.change_pct = Math.round((n.suggested / base - 1) * 100);
+    }
+    out.N = n;
+    out.anySuggestion = [out.P, out.K, out.N].some(e => e.ready && Math.abs(e.change_pct) >= 5);
+    return out;
+  }
+  const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp;
+  // Milestone check (every auditEvery tests) plus where things stand now.
+  function audits(data, R) {
+    const S = settings(R), total = ((data && data.records) || []).length;
+    const milestone = Math.floor(total / S.auditEvery) * S.auditEvery;
+    return { total, milestone: milestone ? audit(data, R, { upTo: milestone }) : null, now: audit(data, R), next: milestone + S.auditEvery };
+  }
+
+  // How the last plan's predictions compare with this test (repeat tests). Uses the starting model.
+  function predictionCheck(prev, rec, R) {
+    const S = settings(R), ap = applied(rec);
+    if (!prev || !ap) return null;
+    const out = {};
+    for (const [key, nut, amt, model] of [["p_ppm", "P", ap.p2o5, S.pResponse_ppmPerLb_per100sqft], ["k_ppm", "K", ap.k2o, S.kResponse_ppmPerLb_per100sqft]]) {
+      const a = prev.values && prev.values[key], b = rec.values && rec.values[key];
+      if (!has(a) || !has(b) || !has(amt) || amt <= 0) continue;
+      out[nut] = { expected: round(amt * model, 1), measured: round(b - a, 1) };
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  // What to store with each shared test: the rules version and the advice that was given (for research).
+  function planSummary(r, R) {
+    if (!r) return null;
+    return {
+      modelVersion: String((R && R.version) || ""), nBaseFactor: nBase(R),
+      stopped: !!r.stopped, totalGallons: r.totalDigestate_gal ?? null, applications: r.applications ?? null,
+      perAppGallons: r.perApp_gal ?? null, dilutionParts: r.dilutionParts ?? null, nFactor: r.nFactor ?? 1,
+      localDataActive: !!r.localDataActive, projectedPRise_ppm: r.projectedPRise_ppm ?? null, projectedKRise_ppm: r.projectedKRise_ppm ?? null,
+      limitedBy: r.limitedBy || "", provisional: !!r.isProvisional,
+    };
   }
 
   // What the calculator should use. opts: { site, soilType }.
@@ -236,7 +325,8 @@
     const V = ["pH", "nitrateN_ppm", "p_ppm", "k_ppm", "om_pct", "soilECe", "co2Burst_ppm", "microbialBiomass", "lead_ppm", "arsenic_ppm", "p_band", "k_band", "om_band", "lead_band"];
     const head = ["result_id", "site_code", "site_name", "site_type", "neighborhood", "soil_type_estimate", "bed_type", "bed_history", "sample_date", "sample_depth_in", "method", "kit", "crop",
       ...V, "ppf_gallons_since_last_test", "ppf_area_sqft", "ppf_application_dates", "days_last_application_to_sample", "ppf_batch", "ppf_totalN_gPerL", "ppf_P2O5_gPerL", "ppf_K2O_gPerL",
-      "no_ppf_comparison", "other_amendments", "plant_outcome", "same_spots_and_depth", "flags", "excluded", "notes"];
+      "no_ppf_comparison", "other_amendments", "plant_outcome", "same_spots_and_depth", "flags", "excluded", "notes",
+      "model_version", "recommended_gallons", "recommended_doses", "recommended_n_factor", "n_base_factor", "predicted_p_rise_ppm", "predicted_k_rise_ppm", "plan_used_local_data"];
     const q = v => { const t = v === undefined || v === null ? "" : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const rows = [head.join(",")];
     for (const r of [...((data && data.records) || [])].sort((a, b) => String(a.site).localeCompare(String(b.site)) || String(a.sampleDate).localeCompare(String(b.sampleDate)))) {
@@ -248,7 +338,8 @@
       rows.push([r.id, r.site, s.name, s.siteType, s.neighborhood, s.soilType, s.setting, s.history, r.sampleDate, (r.values || {}).sampleDepth_in || 6, r.method || methodOf(r.values), r.kit, r.crop,
         ...V.map(k => (r.values || {})[k]), a.gallons, a.area_sqft, dates.join(" "), last ? days(last, r.sampleDate) : "", d.batchName, d.totalN_gPerL, d.P2O5_gPerL, d.K2O_gPerL,
         r.comparison ? "yes" : "", (r.amendmentsSinceLast || []).join(" "), r.outcome, r.quality && r.quality.sameSpotsAndDepth ? "yes" : "no",
-        (r.flags || []).join("; "), r.exclude ? "yes" : "", r.notes].map(q).join(","));
+        (r.flags || []).join("; "), r.exclude ? "yes" : "", r.notes,
+        ...(p => [p.modelVersion, p.totalGallons, p.applications, p.nFactor, p.nBaseFactor, p.projectedPRise_ppm, p.projectedKRise_ppm, r.plan ? (p.localDataActive ? "yes" : "no") : ""])(r.plan || {})].map(q).join(","));
     }
     return rows.join("\n") + "\n";
   }
@@ -261,7 +352,7 @@
     return ((data && data.sites) || []).find(s => s.code === code) || null;
   }
 
-  const api = { SITE_TYPES, KIT_SITE_TYPES, siteTypesForKit, AMENDMENTS, methodOf, toCSV, SOIL_TYPES, SETTINGS, OUTCOMES, loadData, mergeData, nSignals, applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, siteRecords, findSite, median };
+  const api = { SITE_TYPES, KIT_SITE_TYPES, siteTypesForKit, AMENDMENTS, methodOf, toCSV, SOIL_TYPES, SETTINGS, OUTCOMES, loadData, mergeData, nSignals, applySettings, PLAUSIBLE, BIG_JUMP, DEFAULTS, settings, cleanValues, jumpFlags, applied, pairs, estimate, audit, audits, predictionCheck, planSummary, previousAtSite, nBase, siteRecords, findSite, median };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SoilLearning = api;
 })(this);

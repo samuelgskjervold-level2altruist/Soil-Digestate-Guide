@@ -52,6 +52,21 @@
   }
 
   const est = SL.estimate(DATA, R, {});
+  // Public model check: every auditEvery shared tests, predicted vs measured across everyone's data.
+  // It only suggests; staff adopt a change in Pages CMS (Rules > Shared soil data tuning), which reaches every user.
+  function modelCheck() {
+    const A = SL.audits(DATA, R);
+    const row = (label, e, unit, fmt) => `<tr><td>${label}</td><td>${e.pairs ?? e.answers}</td><td>${fmt(e)}</td><td>${e.ready ? (Math.abs(e.change_pct) >= 5 ? `<strong>${e.suggested}${unit}</strong> (${e.change_pct > 0 ? "+" : ""}${e.change_pct}%)` : "no change needed") : `needs ${A.now.minPairs}`}</td></tr>`;
+    const table = a => `<table class="tox"><tr><th>What</th><th>Comparisons</th><th>Model vs measured</th><th>Suggested</th></tr>
+      ${row("Soil P rise per lb P₂O₅ /100 sq ft", a.P, " ppm", e => e.measured !== undefined ? `model ${e.model}, measured ${e.measured} ppm` : `model ${e.model}`)}
+      ${row("Soil K rise per lb K₂O /100 sq ft", a.K, " ppm", e => e.measured !== undefined ? `model ${e.model}, measured ${e.measured} ppm` : `model ${e.model}`)}
+      ${row("Nitrogen baseline (plant answers)", a.N, "×", e => e.answers ? `${e.hungry} hungry, ${e.healthy} healthy, ${e.tooMuch} too much (now ×${e.current})` : `now ×${e.current}`)}</table>`;
+    return `<h2 id="model-check">Model check</h2>
+      <p>Every ${A.now.every} shared tests, the calculator's starting model is checked against what soils and plants actually did, using everyone's results. Suggestions are cautious (at most ${Math.round((R.learning.auditMaxStep ?? 0.25) * 100)}% per check) and only take effect when DVSA staff approve them, so improvements reach everyone, including people who don't track a site.</p>
+      ${A.milestone ? `<h3>Check at ${A.milestone.tests} tests (rules ${esc(A.milestone.modelVersion)})</h3>${table(A.milestone)}` : `<p>The first check runs at ${A.next} shared tests (${A.total} so far).</p>`}
+      <details><summary>Right now, all ${A.total} tests</summary>${table(A.now)}</details>
+      <p><small>Staff: to adopt a suggestion, open Pages CMS, Rules, "Shared soil data tuning", and change the starting value (P or K) or the nitrogen baseline, then raise the rules version. Each saved test stores the rules version and the advice it got, so research can compare model versions.</small></p>`;
+  }
   const sites = DATA.sites || [];
   const count = c => (DATA.records || []).filter(r => r.site === c).length;
   el.innerHTML = `
@@ -60,6 +75,7 @@
     <h2>How far local tuning has got</h2>
     <ul>${nStatus(est.N)}${status("P", est.P, "Phosphorus")}${status("K", est.K, "Potassium")}</ul>
     <p><small>${(DATA.records || []).length} results shared from ${sites.length} sites. Shared results are public. Results with impossible numbers are refused, and big jumps are kept but left out of tuning.</small></p>
+    ${modelCheck()}
     <h2>For researchers</h2>
     <p>Every shared result as one spreadsheet (CSV): site profile, sample date and depth, lab or kit method, crop, each PPF application date and amount, other amendments, no-PPF comparison sites, plant outcome and quality flags. Shared results are public and contributors agreed they may be used in DVSA research. <button type="button" class="secondary small" id="csv">Download all shared data (CSV)</button>
     <br><small>Live link for spreadsheets: <code>${esc(location.origin)}/data/soil-data.csv</code>. In Google Sheets, type <code>=IMPORTDATA("${esc(location.origin)}/data/soil-data.csv")</code> in cell A1 and it stays up to date.</small></p>

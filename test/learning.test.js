@@ -221,6 +221,33 @@ const call = (method, body) => new Promise(resolve => {
   assert(samPlan.localDataActive && samPlan.nFactor > 1);
   assert.notStrictEqual(samPlan.totalDigestate_L, calculate(samSoil, D, R).totalDigestate_L);
 
+  // ---- model check (audit), stored plans, prediction check ----
+  const A = L.audit(samDoc, R);
+  assert.strictEqual(A.tests, 6);
+  assert.strictEqual(A.P.pairs, 5);
+  assert(!A.P.ready && A.P.suggested === undefined);                                     // too few comparisons: no suggestion
+  const A2 = L.audit(samDoc, { ...R, learning: { ...R.learning, auditMinPairs: 3 } });
+  assert(A2.P.ready && A2.P.suggested > A2.P.model && A2.P.change_pct <= 25);            // soils rose more than modelled: suggests up, capped
+  assert(A2.N.ready && A2.N.suggested > 1 && A2.N.suggested <= 1.25);                    // plants were hungry: suggests more N, capped
+  assert.strictEqual(L.audits(samDoc, R).milestone, null);
+  assert.strictEqual(L.audit(samDoc, R, { upTo: 2 }).P.pairs, 1);
+  // after staff adopt a new N baseline, answers about plans made under the old one stop counting (no double push)
+  const adopted = { ...R, learning: { ...R.learning, nBaseFactor: 1.2 } };
+  assert.strictEqual(L.nSignals(samDoc, adopted).length, 0);
+  assert.strictEqual(L.nSignals(samDoc, adopted, { anyBase: true }).length, 5);
+  assert(calculate(soil, D, adopted).netNBase_lb100 > calculate(soil, D, R).netNBase_lb100);
+  const recs = samDoc.records.filter(x => x.site === sam).sort((a, b) => a.sampleDate.localeCompare(b.sampleDate));
+  const pc = L.predictionCheck(recs[0], recs[1], R);
+  assert(pc.P.measured === 8 && pc.P.expected > 0);
+  const ps = L.planSummary(calculate(soil, D, R), R);
+  assert.strictEqual(ps.modelVersion, R.version);
+  // the website stores the plan with the test, and the CSV carries it
+  r = await call("POST", { ...good, ticket: handler.makeTicket(Date.now() - 10000), siteName: "Plan Garden", plan: { ...ps, evil: "x", limitedBy: "y".repeat(500) } });
+  assert.strictEqual(r.body.ok, true, JSON.stringify(r.body));
+  assert.strictEqual(r.body.record.plan.modelVersion, R.version);
+  assert(r.body.record.plan.evil === undefined && r.body.record.plan.limitedBy.length <= 80);
+  assert(/model_version/.test(L.toCSV(gh2.doc()).split("\n")[0]));
+
   await csvEndpointTest();
   console.log("learning tests passed");
 })().catch(err => { console.error(err); process.exit(1); });

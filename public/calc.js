@@ -170,7 +170,9 @@
     const learnOn = L.enabled !== false;
     const nLocal = learnOn && local && local.N && local.N.active ? local.N : null;
     const nFactor = nLocal ? nLocal.factor : 1;
-    const netNBase = Math.max(0, need - nitrateCredit - bioCredit);
+    // Staff-approved baseline from a model check (rules.learning.nBaseFactor, default 1): applies to everyone.
+    const nBaseFactor = Math.max(0.7, Math.min(1.3, Number(L.nBaseFactor) || 1));
+    const netNBase = Math.max(0, need - nitrateCredit - bioCredit) * nBaseFactor;
     const netN = netNBase * nFactor;
     if (nLocal && Math.abs(nFactor - 1) >= 0.005 && netNBase > 0)
       notes.push(`Growers' shared results (${nLocal.source}) suggest ${nFactor > 1 ? "plants here need more" : "plants here need less"} nitrogen than the international average, so the nitrogen dose is ${Math.round(Math.abs(nFactor - 1) * 100)}% ${nFactor > 1 ? "higher" : "lower"}.`);
@@ -299,7 +301,7 @@
       provisional, isProvisional: provisional.length > 0, foodBedRestricted,
       projectedPRise_ppm: round(projectedPRise_ppm, 1), projectedKRise_ppm: round(projectedKRise_ppm, 1),
       projectionSource: pResp.source, localDataActive: !!(pLocalOn || nLocal),
-      nFactor: round(nFactor, 2), netNBase_lb100: round(netNBase, 3), nSource: nLocal ? nLocal.source : "international averages"
+      nFactor: round(nFactor, 2), nBaseFactor, netNBase_lb100: round(netNBase, 3), nSource: nLocal ? nLocal.source : "international averages"
     };
   }
 

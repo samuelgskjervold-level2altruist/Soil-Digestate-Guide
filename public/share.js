@@ -154,6 +154,18 @@ window.ShareResults = (function () {
       return { body };
     }
 
+    // What the website will store, worked out here first so the plan can already learn from this test.
+    function pendingRecord(body) {
+      const ap = body.appliedSinceLast;
+      const rec = { id: "pending", site: body.siteCode, sampleDate: body.sampleDate, values: SL.cleanValues(body.values).values, quality: { followedInstructions: true, mixedSpots: true, ...body.quality } };
+      if (ap) rec.appliedSinceLast = { ...ap, gallons: ap.applications ? ap.applications.reduce((t, x) => t + Number(x.gallons), 0) : ap.gallons };
+      if (body.outcome) rec.outcome = body.outcome;
+      const prev = SL.previousAtSite(DATA, rec);
+      const flags = SL.jumpFlags(prev, rec);
+      if (flags.length) rec.flags = flags;
+      return rec;
+    }
+
     // Sends it. Returns the website's reply; on success the new site/record are added to DATA so the plan can use them.
     async function send(body) {
       msg.textContent = "Saving…";
@@ -168,7 +180,7 @@ window.ShareResults = (function () {
       if (!(DATA.sites || []).some(s => s.code === data.site.code)) (DATA.sites = DATA.sites || []).push(data.site);
       (DATA.records = DATA.records || []).push(data.record);
       remember(data.site);
-      saved = { site: data.site, n: count(data.site.code) };
+      saved = { site: data.site, n: count(data.site.code), sampleDate: data.record.sampleDate };
       toggle.checked = false; onToggle();
       toggle.closest("label").hidden = true;
       const saidEl = box.querySelector("#share-saved");
@@ -181,7 +193,7 @@ window.ShareResults = (function () {
       available: true,
       enabled: () => toggle.checked && !saved,
       saved: () => saved,
-      collect, send,
+      collect, send, pendingRecord,
       say(text) { msg.innerHTML = `<span class="error">${esc(text)}</span>`; msg.scrollIntoView({ behavior: "smooth", block: "center" }); },
       focus() { toggle.checked = true; onToggle(); box.scrollIntoView({ behavior: "smooth", block: "start" }); },
     };

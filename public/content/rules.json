@@ -330,7 +330,11 @@
     "nAdjustMax": 0.3,
     "highResidualNitrate_ppm": 25,
     "pCapScaleMin": 0.67,
-    "pCapScaleMax": 1.5
+    "pCapScaleMax": 1.5,
+    "nBaseFactor": 1,
+    "auditEvery": 100,
+    "auditMinPairs": 10,
+    "auditMaxStep": 0.25
   },
   "batchShelfLife_days": 180,
   "expiredBatchStops": false

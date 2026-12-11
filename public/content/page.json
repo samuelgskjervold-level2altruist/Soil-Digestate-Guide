@@ -2,5 +2,14 @@
   "title": "Digestate calculator",
   "intro": "Enter your garden bed's soil test results and get step-by-step instructions for applying DVSA food-waste digestate.",
   "banner": "Draft version. Rules now follow cited extension and regulatory sources, but some values are still estimates, and the digestate values are placeholders until DVSA lab results are in. Do not apply digestate based on these results yet.",
-  "footer": "Built for the Duwamish Valley Sustainability Association community-garden digestate study."
+  "footer": "Built for the Duwamish Valley Sustainability Association community-garden digestate study.",
+  "tips": [
+    "Soil phosphorus changes slowly. A steady trend over a few years tells you more than any single test.",
+    "Sample the same spots at the same depth each time. Often the biggest difference between two tests is where the soil came from.",
+    "Testing at the same time of year makes tests easier to compare, because nitrate rises and falls through the season.",
+    "Watering PPF in within an hour keeps more of its nitrogen in the soil instead of the air.",
+    "A bed left without PPF on purpose is one of the most useful things to share: it shows what the soil does on its own.",
+    "Pale lower leaves can mean plants want more nitrogen. Lots of leaves and few fruits can mean too much.",
+    "Organic matter feeds soil life, and soil life slowly releases nitrogen to your plants through the season."
+  ]
 }
