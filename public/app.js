@@ -85,6 +85,7 @@
   // Location questions (arsenic)
   document.querySelectorAll(".loc").forEach(div => {
     const q = div.dataset.q;
+    div.setAttribute("role", "radiogroup"); div.setAttribute("aria-label", div.textContent.trim());
     div.innerHTML = `<span>${esc(div.textContent)}</span><span class="choices">${["yes", "no", "unsure"].map(v =>
       `<label><input type="radio" name="loc_${q}" value="${v}"> ${v === "unsure" ? "Not sure" : v[0].toUpperCase() + v.slice(1)}</label>`).join("")}</span>`;
   });
@@ -234,6 +235,42 @@
   let lastSoil = null;
   const Share = window.ShareResults.setup({ form, getSoil: () => lastSoil, kitSlug: kit ? kit.slug : "lab", D, R, DATA, site: thisSite });
 
+  // ---- "Step N of 5": follows the section being filled in or scrolled to ----
+  const stepNow = document.getElementById("step-now");
+  const steps = () => [...form.querySelectorAll(":scope > fieldset")].filter(f => !f.hidden).map(f => ({ f, n: parseInt(f.querySelector("legend").textContent, 10) })).filter(x => x.n);
+  const showStep = f => { const all = steps(), cur = all.find(x => x.f === f) || all[0]; if (cur) stepNow.textContent = `Step ${cur.n} of ${Math.max(...all.map(x => x.n))}`; };
+  form.addEventListener("focusin", e => showStep(e.target.closest("form > fieldset")));
+  window.addEventListener("scroll", () => { const y = innerHeight * 0.35, cur = steps().filter(x => x.f.getBoundingClientRect().top < y).pop(); showStep(cur ? cur.f : null); }, { passive: true });
+  showStep(null);
+
+  // ---- Remember the last numbers typed in this browser (per kit), with "Start fresh" ----
+  const MEM = "lastSoilInputs";
+  const kitKey = kit ? kit.slug : "lab";
+  const fields = () => [...form.elements].filter(el => el.name && !el.closest("#share") && el.type !== "submit" && el.type !== "button");
+  const saveInputs = () => {
+    const values = {};
+    for (const el of fields()) { if (el.type === "radio") { if (el.checked) values[el.name] = el.value; } else if (el.type === "checkbox") values[el.name] = el.checked; else values[el.name] = el.value; }
+    const modes = Object.fromEntries([...document.querySelectorAll(".field.banded")].map(d => [d.dataset.field, d.dataset.mode]));
+    try { localStorage.setItem(MEM, JSON.stringify({ kit: kitKey, values, modes })); } catch {}
+  };
+  form.addEventListener("change", e => { if (!e.target.closest("#share")) saveInputs(); });
+  form.addEventListener("click", e => { if (e.target.closest(".swap, #fill-example")) setTimeout(saveInputs, 0); });
+  let mem = null; try { mem = JSON.parse(localStorage.getItem(MEM) || "null"); } catch {}
+  if (mem && mem.kit === kitKey && mem.values) {
+    for (const [f, m] of Object.entries(mem.modes || {})) { const d = document.querySelector(`.field.banded[data-field="${f}"]`); if (d && !d.hidden && d.dataset.mode !== m) d.querySelector(".swap").click(); }
+    for (const el of fields()) {
+      if (!(el.name in mem.values)) continue;
+      const v = mem.values[el.name];
+      if (el.type === "radio") el.checked = el.value === v; else if (el.type === "checkbox") el.checked = !!v; else if ([...(el.options || [])].length ? [...el.options].some(o => o.value === v) : true) el.value = v;
+    }
+    const note = document.getElementById("remembered");
+    note.hidden = false;
+    note.querySelector("button").addEventListener("click", () => {
+      try { localStorage.removeItem(MEM); } catch {}
+      const u = new URL(location.href); location.href = u.toString();
+    });
+  }
+
   function timingSteps(r) {
     if (!r.isFood) {
       return r.applications === 1 ? `<li>Apply in spring or early summer while the grass is growing, then water it in.</li>`
@@ -256,6 +293,28 @@
     return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
   }
 
+  // Small "Why N days?" note under the harvest wait: where the number comes from, and what a passed batch means.
+  function harvestWhy(r) {
+    const RAW = R.daysBeforeHarvest.untreated || { touchesSoil: 120, offSoil: 90 };
+    const chosen = lastSoil && lastSoil.batchKey ? (T.screens || []).find(x => DigestateCalc.batchStatus(x, R, new Date().toISOString().slice(0, 10)).key === lastSoil.batchKey) : DigestateCalc.latestScreen(T);
+    const st = chosen ? DigestateCalc.batchStatus(chosen, R, new Date().toISOString().slice(0, 10)) : null;
+    const passed = st && st.status === "ok" && st.ev.overall === "pass";
+    let body;
+    if (r.pathogenClass === "treatedTested") body = `<p>This PPF is listed as heat-treated and pathogen-tested. US food-safety rules let compost made by a proven heat treatment go on with no wait at all. The ${r.harvestDays} days here is a small extra margin for crops that touch the soil.</p>`;
+    else body = `<p>It isn't arbitrary, but it is borrowed. It is the US organic rule for <strong>raw manure</strong> (USDA National Organic Program): ${RAW.touchesSoil} days before harvesting crops that touch the soil and ${RAW.offSoil} days for crops that don't. We use it as a cautious stand-in because this PPF is not yet confirmed as heat-treated. US rules don't set a waiting time specifically for food-waste digestate.</p>
+      ${passed ? `<p><strong>${chosen.batchName ? `This batch (${esc(chosen.batchName)})` : "This batch"} passed every safety test posted on this site</strong>: metals under the US EPA "exceptional quality" limits, E. coli under ${(R.pathogenLimits || {}).ecoliMax_CFUperG || 1000} per gram and no Salmonella. Those are the same bacteria limits Europe sets for digestate and compost sold as fertilizer. Raw manure is usually spread with no testing at all, so a batch that passed has been checked far more thoroughly than raw manure. The wait stays the same until DVSA confirms how the batch was treated.</p>`
+        : `<p>Once a batch passes the safety tests posted on this site (metals, E. coli and Salmonella), it will have been checked far more thoroughly than raw manure, which is usually spread with no testing at all.</p>`}`;
+    return `<details class="inline why"><summary>Why ${r.harvestDays} days?</summary>${body}<p><small><a href="index.html#safety">See the safety tests</a></small></p></details>`;
+  }
+
+  // Gallons in things people have at home: cups, gallon jugs, five-gallon buckets (to the nearest half).
+  function everyday(gal) {
+    const half = x => Math.max(0.5, Math.round(x * 2) / 2);
+    if (gal < 1) { const c = half(gal * 16); return `about ${c} cup${c > 1 ? "s" : ""}`; }
+    if (gal < 5) { const j = half(gal); return `about ${j} gallon jug${j > 1 ? "s" : ""}`; }
+    const b = half(gal / 5); return `about ${b} five-gallon bucket${b > 1 ? "s" : ""}`;
+  }
+
   function render(r, status) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
     const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
@@ -268,17 +327,17 @@
       <div class="plan-card">
         <p class="big">Apply <strong>${r.totalDigestate_gal} gal</strong> of PPF to your ${r.area_sqft} sq ft ${r.isFood ? "bed" : "area"}, in <strong>${r.applications} dose${r.applications > 1 ? "s" : ""}</strong>.</p>
         <ul class="plan-lines">
-          <li><span>Each dose</span> ${r.perApp_gal} gal PPF + ${r.perAppWater_gal} gal water (1 : ${r.dilutionParts})</li>
+          <li><span>Each dose</span> ${r.perApp_gal} gal PPF <small class="everyday">(<span>${everyday(r.perApp_gal)}</span>)</small> + ${r.perAppWater_gal} gal water <small class="everyday">(<span>${everyday(r.perAppWater_gal)}</span>)</small> (1 : ${r.dilutionParts})</li>
           <li><span>When</span> ${shortTiming(r)}</li>
           <li><span>Then</span> water it in or rake it in within 1 hour</li>
-          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose</li>` : ""}
+          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose ${harvestWhy(r)}</li>` : ""}
         </ul>
       </div>`;
       steps = `
       <details><summary>Step-by-step instructions</summary>
       <ol class="steps">
-        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF.</li>
-        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water (1 part PPF to ${r.dilutionParts} parts water).</li>
+        <li>For each dose, measure <strong>${r.perApp_gal} gal (${r.perApp_L} L)</strong> of PPF, <span>${everyday(r.perApp_gal)}</span>.</li>
+        <li>Mix it with <strong>${r.perAppWater_gal} gal (${r.perAppWater_L} L)</strong> of water, <span>${everyday(r.perAppWater_gal)}</span> <span>(1 part PPF to ${r.dilutionParts} parts water).</span></li>
         ${timingSteps(r)}
         <li>Water the bed lightly first so the soil is moist. Don't apply on top of straw mulch.</li>
         <li>Pour the mix evenly onto the soil, not on leaves or anything you will eat.</li>
@@ -322,6 +381,13 @@
         <p><small>Rule values: version ${esc(R.version)}), based on OSU EM 9235, EM 8954, EC 1478, SRUC TN699, FAO 61, WA Ecology and USDA/FDA rules.</small></p>
       </details>
       <button class="print" onclick="window.print()">Print these instructions</button>`;
+    // Step-by-step as a tick-off checklist (big tap targets on a phone).
+    out.querySelectorAll("ol.steps > li").forEach(li => {
+      const label = document.createElement("label"); label.className = "tick";
+      const box = document.createElement("input"); box.type = "checkbox";
+      const span = document.createElement("span"); while (li.firstChild) span.appendChild(li.firstChild);
+      label.append(box, span); li.appendChild(label);
+    });
     out.hidden = false;
     out.scrollIntoView({ behavior: "smooth" });
   }

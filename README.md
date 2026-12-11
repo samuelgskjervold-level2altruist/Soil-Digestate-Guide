@@ -86,3 +86,11 @@ Checks run in order; any stop gives advice instead of a rate.
 6. Split into doses (max 0.15 lb PAN or 12 gal per 100 sq ft each, halved if microbial biomass is low), 21 days apart.
 7. Dilution from digestate EC to 3 dS/m (2 for salt-sensitive crops), at least 1:2.
 8. Food safety: timing and pre-harvest wait from the digestate's pathogen class and whether the edible part touches soil.
+
+## Languages (English, Español, Tiếng Việt)
+The buttons at the top right of every page switch language (remembered in the browser; `?lang=es` or `?lang=vi` in a link also works, e.g. for QR codes).
+Translations live in `public/content/translations.json` (Pages CMS: "Translations"): one row per English phrase exactly as shown on the site, with `{#}` standing for any number. Text with no row simply stays in English, so a new sentence never breaks the page; add a row to translate it.
+**The Spanish and Vietnamese text is a draft and needs review by native speakers** before it is relied on. To find every phrase on a page that could be translated, open it with `?i18n=collect` and run `I18n.collected()` in the browser console.
+
+## Everyday units and contact line
+Doses also show cups, gallon jugs or five-gallon buckets (to the nearest half). The footer line "Questions? Contact DVSA" is set in Pages CMS (Calculator page: contact text and link); until a link is added it says contact details are coming soon.

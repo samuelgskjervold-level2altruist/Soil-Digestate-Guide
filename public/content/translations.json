@@ -1,0 +1,1665 @@
+{
+ "note": "Draft translations (Spanish, Vietnamese). They need review by native speakers before wide use. Each row: the English text as shown on the site ({#} stands for any number) and its translations. Text with no row stays in English.",
+ "strings": [
+  {
+   "en": "Calculator",
+   "es": "Calculadora",
+   "vi": "Máy tính"
+  },
+  {
+   "en": "Home",
+   "es": "Inicio",
+   "vi": "Trang chủ"
+  },
+  {
+   "en": "Soil test kits",
+   "es": "Kits de prueba de suelo",
+   "vi": "Bộ kiểm tra đất"
+  },
+  {
+   "en": "PPF batches",
+   "es": "Lotes de PPF",
+   "vi": "Các lô PPF"
+  },
+  {
+   "en": "Shared soil data",
+   "es": "Datos de suelo compartidos",
+   "vi": "Dữ liệu đất được chia sẻ"
+  },
+  {
+   "en": "Main",
+   "es": "Principal",
+   "vi": "Chính"
+  },
+  {
+   "en": "DVSA Soil & Digestate",
+   "es": "DVSA Suelo y Digestato",
+   "vi": "DVSA Đất và Digestate"
+  },
+  {
+   "en": "Loading…",
+   "es": "Cargando…",
+   "vi": "Đang tải…"
+  },
+  {
+   "en": "Healthy soil, safely fed",
+   "es": "Suelo sano, alimentado con seguridad",
+   "vi": "Đất khỏe, bón an toàn"
+  },
+  {
+   "en": "Test your soil, see what's in DVSA's food-waste digestate (PPF), and get clear steps for using it on your lawn, garden or farm.",
+   "es": "Analice su suelo, vea qué contiene el digestato de restos de comida de DVSA (PPF) y obtenga pasos claros para usarlo en su césped, huerto o granja.",
+   "vi": "Kiểm tra đất của bạn, xem trong digestate từ rác thải thực phẩm của DVSA (PPF) có gì, và nhận các bước rõ ràng để dùng cho bãi cỏ, vườn hoặc trang trại."
+  },
+  {
+   "en": "Food-waste digestate for Duwamish Valley community gardens",
+   "es": "Digestato de restos de comida para los huertos comunitarios del Valle Duwamish",
+   "vi": "Digestate từ rác thải thực phẩm cho các vườn cộng đồng ở Thung lũng Duwamish"
+  },
+  {
+   "en": "Choose your soil test kit",
+   "es": "Elija su kit de prueba de suelo",
+   "vi": "Chọn bộ kiểm tra đất của bạn"
+  },
+  {
+   "en": "Choose a soil test kit",
+   "es": "Elija un kit de prueba de suelo",
+   "vi": "Chọn một bộ kiểm tra đất"
+  },
+  {
+   "en": "Choose your kit",
+   "es": "Elija su kit",
+   "vi": "Chọn bộ kit của bạn"
+  },
+  {
+   "en": "I already have lab results",
+   "es": "Ya tengo resultados de laboratorio",
+   "vi": "Tôi đã có kết quả phòng thí nghiệm"
+  },
+  {
+   "en": "General information",
+   "es": "Información general",
+   "vi": "Thông tin chung"
+  },
+  {
+   "en": "What is anaerobic digestion?",
+   "es": "¿Qué es la digestión anaeróbica?",
+   "vi": "Phân hủy kỵ khí là gì?"
+  },
+  {
+   "en": "Basic information about anaerobic digestion",
+   "es": "Información básica sobre la digestión anaeróbica",
+   "vi": "Thông tin cơ bản về phân hủy kỵ khí"
+  },
+  {
+   "en": "US EPA overview of how digesters turn food waste into biogas and digestate.",
+   "es": "Resumen de la EPA de EE. UU. sobre cómo los digestores convierten restos de comida en biogás y digestato.",
+   "vi": "Tổng quan của EPA Hoa Kỳ về cách các bể phân hủy biến rác thải thực phẩm thành khí sinh học và digestate."
+  },
+  {
+   "en": "Soil safety in our area",
+   "es": "Seguridad del suelo en nuestra zona",
+   "vi": "An toàn đất trong khu vực của chúng ta"
+  },
+  {
+   "en": "King County Dirt Alert",
+   "es": "Dirt Alert del Condado de King",
+   "vi": "Dirt Alert của Quận King"
+  },
+  {
+   "en": "Safe gardening and play tips for soil that may contain arsenic or lead, in several languages.",
+   "es": "Consejos para cultivar y jugar con seguridad en suelos que pueden contener arsénico o plomo, en varios idiomas.",
+   "vi": "Mẹo làm vườn và vui chơi an toàn với đất có thể chứa asen hoặc chì, bằng nhiều ngôn ngữ."
+  },
+  {
+   "en": "Dirt Alert map (WA Ecology)",
+   "es": "Mapa Dirt Alert (Ecología de WA)",
+   "vi": "Bản đồ Dirt Alert (Sở Sinh thái WA)"
+  },
+  {
+   "en": "Dirt Alert map",
+   "es": "mapa Dirt Alert",
+   "vi": "bản đồ Dirt Alert"
+  },
+  {
+   "en": "Check whether an address is in the Tacoma Smelter Plume area, where arsenic and lead can be high.",
+   "es": "Compruebe si una dirección está en la zona de la pluma de la fundición de Tacoma, donde el arsénico y el plomo pueden ser altos.",
+   "vi": "Kiểm tra xem một địa chỉ có nằm trong vùng khói lò luyện Tacoma, nơi asen và chì có thể cao hay không."
+  },
+  {
+   "en": "Scientific papers",
+   "es": "Artículos científicos",
+   "vi": "Bài báo khoa học"
+  },
+  {
+   "en": "Fertilizing with manure and other organic amendments (PNW {#})",
+   "es": "Fertilizar con estiércol y otras enmiendas orgánicas (PNW {#})",
+   "vi": "Bón phân chuồng và các chất cải tạo hữu cơ khác (PNW {#})"
+  },
+  {
+   "en": "Pacific Northwest extension guide to using organic amendments like digestate.",
+   "es": "Guía de extensión del Noroeste del Pacífico sobre el uso de enmiendas orgánicas como el digestato.",
+   "vi": "Hướng dẫn khuyến nông vùng Tây Bắc Thái Bình Dương về cách dùng chất cải tạo hữu cơ như digestate."
+  },
+  {
+   "en": "DVSA independent study paper. Coming soon.",
+   "es": "Estudio independiente de DVSA. Próximamente.",
+   "vi": "Bài nghiên cứu độc lập của DVSA. Sắp ra mắt."
+  },
+  {
+   "en": "Podcast",
+   "es": "Pódcast",
+   "vi": "Podcast"
+  },
+  {
+   "en": "DVSA digestate podcast",
+   "es": "Pódcast de DVSA sobre digestato",
+   "vi": "Podcast của DVSA về digestate"
+  },
+  {
+   "en": "Episodes coming soon.",
+   "es": "Episodios próximamente.",
+   "vi": "Các tập sắp ra mắt."
+  },
+  {
+   "en": "Is the digestate safe? Latest test results",
+   "es": "¿Es seguro el digestato? Últimos resultados",
+   "vi": "Digestate có an toàn không? Kết quả kiểm tra mới nhất"
+  },
+  {
+   "en": "Every batch of DVSA digestate (PPF) is sent to a lab to check for harmful bacteria and heavy metals. The newest results are shown first and compared with US and UK safety limits. Results are posted here as soon as they come back.",
+   "es": "Cada lote de digestato de DVSA (PPF) se envía a un laboratorio para buscar bacterias dañinas y metales pesados. Los resultados más recientes aparecen primero y se comparan con los límites de seguridad de EE. UU. y el Reino Unido. Se publican aquí en cuanto llegan.",
+   "vi": "Mỗi lô digestate của DVSA (PPF) được gửi đến phòng thí nghiệm để kiểm tra vi khuẩn có hại và kim loại nặng. Kết quả mới nhất hiện trước và được so với giới hạn an toàn của Hoa Kỳ và Anh. Kết quả được đăng ở đây ngay khi có."
+  },
+  {
+   "en": "No test results have been posted yet.",
+   "es": "Todavía no se han publicado resultados.",
+   "vi": "Chưa có kết quả kiểm tra nào được đăng."
+  },
+  {
+   "en": "No PPF safety test results have been posted yet.",
+   "es": "Todavía no se han publicado resultados de seguridad del PPF.",
+   "vi": "Chưa có kết quả kiểm tra an toàn PPF nào được đăng."
+  },
+  {
+   "en": "About safety testing",
+   "es": "Sobre las pruebas de seguridad",
+   "vi": "Về việc kiểm tra an toàn"
+  },
+  {
+   "en": "Every kit comes with pictorial instructions and a QR code that opens the right part of the calculator. Prices and kit contents are a draft plan and may change.",
+   "es": "Cada kit trae instrucciones con dibujos y un código QR que abre la parte correcta de la calculadora. Los precios y el contenido son un plan preliminar y pueden cambiar.",
+   "vi": "Mỗi bộ kit có hướng dẫn bằng hình và mã QR mở đúng phần của máy tính. Giá và thành phần bộ kit là bản dự thảo và có thể thay đổi."
+  },
+  {
+   "en": "Same-day kit",
+   "es": "Kit del mismo día",
+   "vi": "Bộ kit trong ngày"
+  },
+  {
+   "en": "Home & community garden kit",
+   "es": "Kit para huertos caseros y comunitarios",
+   "vi": "Bộ kit cho vườn nhà và vườn cộng đồng"
+  },
+  {
+   "en": "Lawn care kit",
+   "es": "Kit para el cuidado del césped",
+   "vi": "Bộ kit chăm sóc bãi cỏ"
+  },
+  {
+   "en": "Commercial farm kit",
+   "es": "Kit para granjas comerciales",
+   "vi": "Bộ kit cho trang trại thương mại"
+  },
+  {
+   "en": "Anyone who wants to start now, at a workshop or at home.",
+   "es": "Para quien quiera empezar ya, en un taller o en casa.",
+   "vi": "Cho bất kỳ ai muốn bắt đầu ngay, tại buổi hội thảo hoặc ở nhà."
+  },
+  {
+   "en": "Test at home today and get a provisional plan today. No lab needed.",
+   "es": "Analice en casa hoy y reciba un plan provisional hoy mismo. Sin laboratorio.",
+   "vi": "Kiểm tra tại nhà hôm nay và nhận kế hoạch tạm thời ngay hôm nay. Không cần phòng thí nghiệm."
+  },
+  {
+   "en": "Gardeners growing food or flowers.",
+   "es": "Para quienes cultivan alimentos o flores.",
+   "vi": "Cho người trồng rau quả hoặc hoa."
+  },
+  {
+   "en": "For home beds, P-Patches and DVSA gardens.",
+   "es": "Para camas de cultivo en casa, P-Patches y huertos de DVSA.",
+   "vi": "Cho luống ở nhà, P-Patch và các vườn của DVSA."
+  },
+  {
+   "en": "Homeowners and groundskeepers.",
+   "es": "Para propietarios y jardineros de mantenimiento.",
+   "vi": "Cho chủ nhà và người chăm sóc khuôn viên."
+  },
+  {
+   "en": "For lawns, parks and parking strips.",
+   "es": "Para césped, parques y franjas junto a la acera.",
+   "vi": "Cho bãi cỏ, công viên và dải cỏ ven đường."
+  },
+  {
+   "en": "Farms over about half an acre.",
+   "es": "Granjas de más de media acre aproximadamente.",
+   "vi": "Trang trại rộng hơn khoảng nửa mẫu Anh."
+  },
+  {
+   "en": "Full lab panel for market and urban farms.",
+   "es": "Panel completo de laboratorio para granjas comerciales y urbanas.",
+   "vi": "Bảng xét nghiệm đầy đủ cho trang trại bán hàng và trang trại đô thị."
+  },
+  {
+   "en": "Enter same-day kit results",
+   "es": "Ingresar resultados del kit del mismo día",
+   "vi": "Nhập kết quả bộ kit trong ngày"
+  },
+  {
+   "en": "Enter garden kit results",
+   "es": "Ingresar resultados del kit de huerto",
+   "vi": "Nhập kết quả bộ kit làm vườn"
+  },
+  {
+   "en": "Enter lawn kit results",
+   "es": "Ingresar resultados del kit de césped",
+   "vi": "Nhập kết quả bộ kit bãi cỏ"
+  },
+  {
+   "en": "Enter farm kit results",
+   "es": "Ingresar resultados del kit de granja",
+   "vi": "Nhập kết quả bộ kit trang trại"
+  },
+  {
+   "en": "For",
+   "es": "Para",
+   "vi": "Dành cho"
+  },
+  {
+   "en": "What",
+   "es": "Qué",
+   "vi": "Gồm"
+  },
+  {
+   "en": "Time",
+   "es": "Tiempo",
+   "vi": "Thời gian"
+  },
+  {
+   "en": "Cost",
+   "es": "Costo",
+   "vi": "Chi phí"
+  },
+  {
+   "en": "You test at home",
+   "es": "Usted analiza en casa",
+   "vi": "Bạn tự kiểm tra tại nhà"
+  },
+  {
+   "en": "Sent to a lab",
+   "es": "Se envía a un laboratorio",
+   "vi": "Gửi đến phòng thí nghiệm"
+  },
+  {
+   "en": "Done with help at a community hub",
+   "es": "Con ayuda en un centro comunitario",
+   "vi": "Làm với sự hỗ trợ tại trung tâm cộng đồng"
+  },
+  {
+   "en": "Same day (lead screen is read again the next day)",
+   "es": "El mismo día (la prueba de plomo se vuelve a leer al día siguiente)",
+   "vi": "Trong ngày (kết quả thử chì được đọc lại vào hôm sau)"
+  },
+  {
+   "en": "{#}–{#} weeks for lab results",
+   "es": "{#}–{#} semanas para resultados de laboratorio",
+   "vi": "{#}–{#} tuần để có kết quả phòng thí nghiệm"
+  },
+  {
+   "en": "About ${#}–{#} per kit (estimate)",
+   "es": "Unos ${#}–{#} por kit (estimado)",
+   "vi": "Khoảng ${#}–{#} mỗi bộ (ước tính)"
+  },
+  {
+   "en": "About ${#}–{#} per sample (estimate)",
+   "es": "Unos ${#}–{#} por muestra (estimado)",
+   "vi": "Khoảng ${#}–{#} mỗi mẫu (ước tính)"
+  },
+  {
+   "en": "About ${#} per sample (estimate)",
+   "es": "Unos ${#} por muestra (estimado)",
+   "vi": "Khoảng ${#} mỗi mẫu (ước tính)"
+  },
+  {
+   "en": "About ${#} per sample (less at {#}+ samples, estimate)",
+   "es": "Unos ${#} por muestra (menos con {#}+ muestras, estimado)",
+   "vi": "Khoảng ${#} mỗi mẫu (rẻ hơn từ {#} mẫu trở lên, ước tính)"
+  },
+  {
+   "en": "pH (test strips)",
+   "es": "pH (tiras de prueba)",
+   "vi": "pH (que thử)"
+  },
+  {
+   "en": "Nitrate (quick-test tube and strip)",
+   "es": "Nitrato (tubo y tira de prueba rápida)",
+   "vi": "Nitrat (ống và que thử nhanh)"
+  },
+  {
+   "en": "Phosphorus, potassium and organic matter (color bands)",
+   "es": "Fósforo, potasio y materia orgánica (bandas de color)",
+   "vi": "Phốt pho, kali và chất hữu cơ (dải màu)"
+  },
+  {
+   "en": "Lead screen (color test)",
+   "es": "Prueba de plomo (prueba de color)",
+   "vi": "Thử chì (thử bằng màu)"
+  },
+  {
+   "en": "Optional: salts (EC pen) and soil life (microBIOMETER)",
+   "es": "Opcional: sales (medidor EC) y vida del suelo (microBIOMETER)",
+   "vi": "Tùy chọn: độ mặn (bút đo EC) và sinh vật đất (microBIOMETER)"
+  },
+  {
+   "en": "Phosphorus, potassium, organic matter, salts, lead and arsenic",
+   "es": "Fósforo, potasio, materia orgánica, sales, plomo y arsénico",
+   "vi": "Phốt pho, kali, chất hữu cơ, độ mặn, chì và asen"
+  },
+  {
+   "en": "pH and nitrate for in-season checks",
+   "es": "pH y nitrato para revisiones durante la temporada",
+   "vi": "pH và nitrat để kiểm tra trong mùa"
+  },
+  {
+   "en": "Soil life (microBIOMETER)",
+   "es": "Vida del suelo (microBIOMETER)",
+   "vi": "Sinh vật đất (microBIOMETER)"
+  },
+  {
+   "en": "Full panel: nutrients, organic matter, salts, metals, soil respiration and microbial biomass",
+   "es": "Panel completo: nutrientes, materia orgánica, sales, metales, respiración del suelo y biomasa microbiana",
+   "vi": "Bảng đầy đủ: dinh dưỡng, chất hữu cơ, độ mặn, kim loại, hô hấp đất và sinh khối vi sinh vật"
+  },
+  {
+   "en": "Digestate calculator",
+   "es": "Calculadora de digestato",
+   "vi": "Máy tính digestate"
+  },
+  {
+   "en": "Enter your garden bed's soil test results and get step-by-step instructions for applying DVSA food-waste digestate.",
+   "es": "Ingrese los resultados de la prueba de suelo de su cama de cultivo y reciba instrucciones paso a paso para aplicar el digestato de DVSA.",
+   "vi": "Nhập kết quả kiểm tra đất của luống vườn và nhận hướng dẫn từng bước để bón digestate của DVSA."
+  },
+  {
+   "en": "Draft version. Rules now follow cited extension and regulatory sources, but some values are still estimates, and the digestate values are placeholders until DVSA lab results are in. Do not apply digestate based on these results yet.",
+   "es": "Versión preliminar. Las reglas siguen fuentes citadas de extensión y normativas, pero algunos valores aún son estimados, y los valores del digestato son provisionales hasta tener resultados de laboratorio de DVSA. Todavía no aplique digestato según estos resultados.",
+   "vi": "Bản nháp. Các quy tắc dựa trên nguồn khuyến nông và quy định có trích dẫn, nhưng một số giá trị vẫn là ước tính, và giá trị digestate chỉ là tạm thời cho đến khi có kết quả phòng thí nghiệm của DVSA. Chưa bón digestate dựa trên các kết quả này."
+  },
+  {
+   "en": "Using lab results. Have a kit instead?",
+   "es": "Usando resultados de laboratorio. ¿Tiene un kit?",
+   "vi": "Đang dùng kết quả phòng thí nghiệm. Bạn dùng bộ kit?"
+  },
+  {
+   "en": "to see only the boxes it fills in.",
+   "es": "para ver solo las casillas que completa.",
+   "vi": "để chỉ thấy các ô mà bộ kit đo được."
+  },
+  {
+   "en": "change kit",
+   "es": "cambiar kit",
+   "vi": "đổi bộ kit"
+  },
+  {
+   "en": "{#}. Your garden bed",
+   "es": "{#}. Su cama de cultivo",
+   "vi": "{#}. Luống vườn của bạn"
+  },
+  {
+   "en": "Area (square feet)",
+   "es": "Área (pies cuadrados)",
+   "vi": "Diện tích (feet vuông)"
+  },
+  {
+   "en": "A {#} ft × {#} ft bed is {#} sq ft.",
+   "es": "Una cama de {#} × {#} pies mide {#} pies cuadrados.",
+   "vi": "Luống {#} ft × {#} ft rộng {#} feet vuông."
+  },
+  {
+   "en": "What will you grow?",
+   "es": "¿Qué va a cultivar?",
+   "vi": "Bạn sẽ trồng gì?"
+  },
+  {
+   "en": "Bed history",
+   "es": "Historial de la cama",
+   "vi": "Lịch sử luống"
+  },
+  {
+   "en": "New bed, or few years of compost/amendments",
+   "es": "Cama nueva o con pocos años de compost/enmiendas",
+   "vi": "Luống mới, hoặc mới bón phân ủ/chất cải tạo vài năm"
+  },
+  {
+   "en": "Established bed with years of compost/amendments",
+   "es": "Cama establecida con años de compost/enmiendas",
+   "vi": "Luống lâu năm, bón phân ủ/chất cải tạo nhiều năm"
+  },
+  {
+   "en": "How will you apply the digestate?",
+   "es": "¿Cómo aplicará el digestato?",
+   "vi": "Bạn sẽ bón digestate thế nào?"
+  },
+  {
+   "en": "Poured in a trench or drenched into moist soil and watered in / covered within {#} hour",
+   "es": "Vertido en una zanja o empapado en suelo húmedo y regado / cubierto en menos de {#} hora",
+   "vi": "Đổ vào rãnh hoặc tưới thấm vào đất ẩm rồi tưới nước / lấp lại trong vòng {#} giờ"
+  },
+  {
+   "en": "Spread on the surface and worked in the next day",
+   "es": "Esparcido en la superficie e incorporado al día siguiente",
+   "vi": "Rải trên mặt đất và xới vào ngày hôm sau"
+  },
+  {
+   "en": "Spread on the surface and left",
+   "es": "Esparcido en la superficie y dejado así",
+   "vi": "Rải trên mặt đất và để nguyên"
+  },
+  {
+   "en": "Banded along rows and partly worked in",
+   "es": "En bandas a lo largo de las hileras y parcialmente incorporado",
+   "vi": "Bón theo hàng và xới vào một phần"
+  },
+  {
+   "en": "Month you plan to apply",
+   "es": "Mes en que planea aplicarlo",
+   "vi": "Tháng bạn định bón"
+  },
+  {
+   "en": "January",
+   "es": "enero",
+   "vi": "Tháng Một"
+  },
+  {
+   "en": "February",
+   "es": "febrero",
+   "vi": "Tháng Hai"
+  },
+  {
+   "en": "March",
+   "es": "marzo",
+   "vi": "Tháng Ba"
+  },
+  {
+   "en": "April",
+   "es": "abril",
+   "vi": "Tháng Tư"
+  },
+  {
+   "en": "May",
+   "es": "mayo",
+   "vi": "Tháng Năm"
+  },
+  {
+   "en": "June",
+   "es": "junio",
+   "vi": "Tháng Sáu"
+  },
+  {
+   "en": "July",
+   "es": "julio",
+   "vi": "Tháng Bảy"
+  },
+  {
+   "en": "August",
+   "es": "agosto",
+   "vi": "Tháng Tám"
+  },
+  {
+   "en": "September",
+   "es": "septiembre",
+   "vi": "Tháng Chín"
+  },
+  {
+   "en": "October",
+   "es": "octubre",
+   "vi": "Tháng Mười"
+  },
+  {
+   "en": "November",
+   "es": "noviembre",
+   "vi": "Tháng Mười Một"
+  },
+  {
+   "en": "December",
+   "es": "diciembre",
+   "vi": "Tháng Mười Hai"
+  },
+  {
+   "en": "Tomato",
+   "es": "Tomate",
+   "vi": "Cà chua"
+  },
+  {
+   "en": "Pepper",
+   "es": "Pimiento",
+   "vi": "Ớt"
+  },
+  {
+   "en": "Beans",
+   "es": "Frijoles",
+   "vi": "Đậu"
+  },
+  {
+   "en": "Beet",
+   "es": "Remolacha",
+   "vi": "Củ dền"
+  },
+  {
+   "en": "Broccoli",
+   "es": "Brócoli",
+   "vi": "Bông cải xanh"
+  },
+  {
+   "en": "Cabbage / kale",
+   "es": "Repollo / col rizada",
+   "vi": "Bắp cải / cải xoăn"
+  },
+  {
+   "en": "Carrot",
+   "es": "Zanahoria",
+   "vi": "Cà rốt"
+  },
+  {
+   "en": "Cauliflower",
+   "es": "Coliflor",
+   "vi": "Súp lơ trắng"
+  },
+  {
+   "en": "Celery",
+   "es": "Apio",
+   "vi": "Cần tây"
+  },
+  {
+   "en": "Cucumber",
+   "es": "Pepino",
+   "vi": "Dưa chuột"
+  },
+  {
+   "en": "Lettuce / salad greens",
+   "es": "Lechuga / hojas para ensalada",
+   "vi": "Xà lách / rau trộn"
+  },
+  {
+   "en": "Onion",
+   "es": "Cebolla",
+   "vi": "Hành"
+  },
+  {
+   "en": "Potato",
+   "es": "Papa",
+   "vi": "Khoai tây"
+  },
+  {
+   "en": "Radish",
+   "es": "Rábano",
+   "vi": "Củ cải"
+  },
+  {
+   "en": "Spinach",
+   "es": "Espinaca",
+   "vi": "Rau bina"
+  },
+  {
+   "en": "Squash / zucchini",
+   "es": "Calabaza / calabacín",
+   "vi": "Bí / bí ngòi"
+  },
+  {
+   "en": "Sweet corn",
+   "es": "Maíz dulce",
+   "vi": "Ngô ngọt"
+  },
+  {
+   "en": "Lawn / turf",
+   "es": "Césped",
+   "vi": "Bãi cỏ"
+  },
+  {
+   "en": "{#}. Soil test results",
+   "es": "{#}. Resultados de la prueba de suelo",
+   "vi": "{#}. Kết quả kiểm tra đất"
+  },
+  {
+   "en": "Leave a box empty, or choose \"Don't know\", if you don't have that result.",
+   "es": "Deje una casilla vacía, o elija \"No sé\", si no tiene ese resultado.",
+   "vi": "Để trống ô, hoặc chọn \"Không biết\", nếu bạn không có kết quả đó."
+  },
+  {
+   "en": "Fill in example numbers",
+   "es": "Completar con números de ejemplo",
+   "vi": "Điền số liệu ví dụ"
+  },
+  {
+   "en": "to try it out.",
+   "es": "para probarlo.",
+   "vi": "để dùng thử."
+  },
+  {
+   "en": "e.g. {#}",
+   "es": "p. ej. {#}",
+   "vi": "vd. {#}"
+  },
+  {
+   "en": "pH",
+   "es": "pH",
+   "vi": "pH"
+  },
+  {
+   "en": "Nitrate-N (ppm)",
+   "es": "Nitrato-N (ppm)",
+   "vi": "Nitrat-N (ppm)"
+  },
+  {
+   "en": "Sample depth",
+   "es": "Profundidad de la muestra",
+   "vi": "Độ sâu lấy mẫu"
+  },
+  {
+   "en": "{#}–{#} inches",
+   "es": "{#}–{#} pulgadas",
+   "vi": "{#}–{#} inch"
+  },
+  {
+   "en": "Phosphorus, Bray P{#} (ppm)",
+   "es": "Fósforo, Bray P{#} (ppm)",
+   "vi": "Phốt pho, Bray P{#} (ppm)"
+  },
+  {
+   "en": "Phosphorus (kit color band)",
+   "es": "Fósforo (banda de color del kit)",
+   "vi": "Phốt pho (dải màu của kit)"
+  },
+  {
+   "en": "Potassium, K (ppm)",
+   "es": "Potasio, K (ppm)",
+   "vi": "Kali, K (ppm)"
+  },
+  {
+   "en": "Potassium (kit color band)",
+   "es": "Potasio (banda de color del kit)",
+   "vi": "Kali (dải màu của kit)"
+  },
+  {
+   "en": "Organic matter (%)",
+   "es": "Materia orgánica (%)",
+   "vi": "Chất hữu cơ (%)"
+  },
+  {
+   "en": "Organic matter (kit vials)",
+   "es": "Materia orgánica (frascos del kit)",
+   "vi": "Chất hữu cơ (lọ của kit)"
+  },
+  {
+   "en": "About {#}% or less",
+   "es": "Alrededor de {#}% o menos",
+   "vi": "Khoảng {#}% hoặc ít hơn"
+  },
+  {
+   "en": "About {#}–{#}%",
+   "es": "Alrededor de {#}–{#}%",
+   "vi": "Khoảng {#}–{#}%"
+  },
+  {
+   "en": "Over {#}%",
+   "es": "Más de {#}%",
+   "vi": "Trên {#}%"
+  },
+  {
+   "en": "Don't know",
+   "es": "No sé",
+   "vi": "Không biết"
+  },
+  {
+   "en": "Low",
+   "es": "Bajo",
+   "vi": "Thấp"
+  },
+  {
+   "en": "Medium",
+   "es": "Medio",
+   "vi": "Trung bình"
+  },
+  {
+   "en": "High",
+   "es": "Alto",
+   "vi": "Cao"
+  },
+  {
+   "en": "I have a kit color result instead",
+   "es": "Tengo un resultado de color del kit",
+   "vi": "Tôi có kết quả màu của kit"
+  },
+  {
+   "en": "I have a lab number instead",
+   "es": "Tengo un número de laboratorio",
+   "vi": "Tôi có số liệu phòng thí nghiệm"
+  },
+  {
+   "en": "Soil salts, EC (saturated paste, dS/m)",
+   "es": "Sales del suelo, CE (pasta saturada, dS/m)",
+   "vi": "Độ mặn của đất, EC (hồ bão hòa, dS/m)"
+  },
+  {
+   "en": "CO₂ respiration (Solvita CO₂-burst, ppm CO₂-C)",
+   "es": "Respiración de CO₂ (Solvita CO₂-burst, ppm CO₂-C)",
+   "vi": "Hô hấp CO₂ (Solvita CO₂-burst, ppm CO₂-C)"
+  },
+  {
+   "en": "Microbial biomass (µg C per g soil, e.g. microBIOMETER)",
+   "es": "Biomasa microbiana (µg C por g de suelo, p. ej. microBIOMETER)",
+   "vi": "Sinh khối vi sinh vật (µg C mỗi g đất, vd. microBIOMETER)"
+  },
+  {
+   "en": "Lead, Pb (ppm, from a lab)",
+   "es": "Plomo, Pb (ppm, de laboratorio)",
+   "vi": "Chì, Pb (ppm, từ phòng thí nghiệm)"
+  },
+  {
+   "en": "Lead (kit screen, read at {#} hours)",
+   "es": "Plomo (prueba del kit, leída a las {#} horas)",
+   "vi": "Chì (thử bằng kit, đọc sau {#} giờ)"
+  },
+  {
+   "en": "Arsenic, As (ppm, from a lab)",
+   "es": "Arsénico, As (ppm, de laboratorio)",
+   "vi": "Asen, As (ppm, từ phòng thí nghiệm)"
+  },
+  {
+   "en": "{#}. About where the soil is",
+   "es": "{#}. Sobre dónde está el suelo",
+   "vi": "{#}. Về vị trí của đất"
+  },
+  {
+   "en": "Needed only if you don't have a lab arsenic result. Not sure about the smelter plume? Look up the address on the",
+   "es": "Solo es necesario si no tiene un resultado de arsénico de laboratorio. ¿No está seguro de la pluma de la fundición? Busque la dirección en el",
+   "vi": "Chỉ cần nếu bạn chưa có kết quả asen từ phòng thí nghiệm. Không chắc về vùng khói lò luyện? Tra địa chỉ trên"
+  },
+  {
+   "en": "Is it inside the Tacoma Smelter Plume area?",
+   "es": "¿Está dentro de la zona de la pluma de la fundición de Tacoma?",
+   "vi": "Có nằm trong vùng khói lò luyện Tacoma không?"
+  },
+  {
+   "en": "Is it near the Duwamish industrial corridor?",
+   "es": "¿Está cerca del corredor industrial del Duwamish?",
+   "vi": "Có gần hành lang công nghiệp Duwamish không?"
+  },
+  {
+   "en": "Is it near a building built before {#}?",
+   "es": "¿Está cerca de un edificio construido antes de {#}?",
+   "vi": "Có gần tòa nhà xây trước năm {#} không?"
+  },
+  {
+   "en": "Is it near a busy road?",
+   "es": "¿Está cerca de una calle con mucho tráfico?",
+   "vi": "Có gần đường đông xe không?"
+  },
+  {
+   "en": "Yes",
+   "es": "Sí",
+   "vi": "Có"
+  },
+  {
+   "en": "No",
+   "es": "No",
+   "vi": "Không"
+  },
+  {
+   "en": "Not sure",
+   "es": "No estoy seguro",
+   "vi": "Không chắc"
+  },
+  {
+   "en": "{#}. Digestate batch",
+   "es": "{#}. Lote de digestato",
+   "vi": "{#}. Lô digestate"
+  },
+  {
+   "en": "These values come from the current digestate lab analysis and are updated whenever a new analysis arrives.",
+   "es": "Estos valores vienen del análisis de laboratorio actual del digestato y se actualizan con cada nuevo análisis.",
+   "vi": "Các giá trị này lấy từ phân tích phòng thí nghiệm hiện tại của digestate và được cập nhật khi có phân tích mới."
+  },
+  {
+   "en": "PLACEHOLDER batch (no lab data yet)",
+   "es": "Lote PROVISIONAL (aún sin datos de laboratorio)",
+   "vi": "Lô TẠM (chưa có dữ liệu phòng thí nghiệm)"
+  },
+  {
+   "en": "Dry matter",
+   "es": "Materia seca",
+   "vi": "Chất khô"
+  },
+  {
+   "en": "Total N",
+   "es": "N total",
+   "vi": "N tổng"
+  },
+  {
+   "en": "Ammonium-N",
+   "es": "N amoniacal",
+   "vi": "N amoni"
+  },
+  {
+   "en": "Phosphate (P₂O₅)",
+   "es": "Fosfato (P₂O₅)",
+   "vi": "Phốt phát (P₂O₅)"
+  },
+  {
+   "en": "Potash (K₂O)",
+   "es": "Potasa (K₂O)",
+   "vi": "Kali (K₂O)"
+  },
+  {
+   "en": "Salts (EC)",
+   "es": "Sales (CE)",
+   "vi": "Độ mặn (EC)"
+  },
+  {
+   "en": "Pathogen status",
+   "es": "Estado de patógenos",
+   "vi": "Tình trạng mầm bệnh"
+  },
+  {
+   "en": "Not heat-treated",
+   "es": "Sin tratamiento térmico",
+   "vi": "Chưa xử lý nhiệt"
+  },
+  {
+   "en": "{#}. Track this site over time (optional)",
+   "es": "{#}. Dar seguimiento a este sitio (opcional)",
+   "vi": "{#}. Theo dõi địa điểm này theo thời gian (tùy chọn)"
+  },
+  {
+   "en": "Testing the same garden or farm again later? Save each test under the site's name. After a few tests the calculator learns how",
+   "es": "¿Volverá a analizar el mismo huerto o granja más adelante? Guarde cada prueba con el nombre del sitio. Después de algunas pruebas, la calculadora aprende cómo responde",
+   "vi": "Sẽ kiểm tra lại cùng khu vườn hoặc trang trại sau này? Hãy lưu mỗi lần kiểm tra dưới tên địa điểm. Sau vài lần, máy tính sẽ học cách"
+  },
+  {
+   "en": "your",
+   "es": "su",
+   "vi": "đất của bạn"
+  },
+  {
+   "en": "soil responds to PPF and tailors the advice to it.",
+   "es": "suelo al PPF y adapta los consejos.",
+   "vi": "phản ứng với PPF và điều chỉnh lời khuyên cho phù hợp."
+  },
+  {
+   "en": "Save these results to my garden or farm when I get my instructions",
+   "es": "Guardar estos resultados en mi huerto o granja al recibir mis instrucciones",
+   "vi": "Lưu kết quả này cho vườn hoặc trang trại của tôi khi nhận hướng dẫn"
+  },
+  {
+   "en": "Save these results to my farm when I get my instructions",
+   "es": "Guardar estos resultados en mi granja al recibir mis instrucciones",
+   "vi": "Lưu kết quả này cho trang trại của tôi khi nhận hướng dẫn"
+  },
+  {
+   "en": "Your site",
+   "es": "Su sitio",
+   "vi": "Địa điểm của bạn"
+  },
+  {
+   "en": "Search by name, e.g. Sam's Garden",
+   "es": "Buscar por nombre, p. ej. Sam's Garden",
+   "vi": "Tìm theo tên, vd. Sam's Garden"
+  },
+  {
+   "en": "No site with that name.",
+   "es": "No hay ningún sitio con ese nombre.",
+   "vi": "Không có địa điểm nào tên như vậy."
+  },
+  {
+   "en": "+ My site isn't listed: add it",
+   "es": "+ Mi sitio no aparece: agregarlo",
+   "vi": "+ Địa điểm của tôi không có trong danh sách: thêm vào"
+  },
+  {
+   "en": "New site name (shown publicly)",
+   "es": "Nombre del nuevo sitio (se muestra públicamente)",
+   "vi": "Tên địa điểm mới (hiển thị công khai)"
+  },
+  {
+   "en": "e.g. Sam's Garden",
+   "es": "p. ej. Sam's Garden",
+   "vi": "vd. Sam's Garden"
+  },
+  {
+   "en": "First names or nicknames only. No addresses, surnames or phone numbers.",
+   "es": "Solo nombres de pila o apodos. Sin direcciones, apellidos ni teléfonos.",
+   "vi": "Chỉ dùng tên gọi hoặc biệt danh. Không ghi địa chỉ, họ hay số điện thoại."
+  },
+  {
+   "en": "Community garden",
+   "es": "Huerto comunitario",
+   "vi": "Vườn cộng đồng"
+  },
+  {
+   "en": "Personal or home garden",
+   "es": "Huerto personal o casero",
+   "vi": "Vườn nhà hoặc vườn cá nhân"
+  },
+  {
+   "en": "Commercial farm",
+   "es": "Granja comercial",
+   "vi": "Trang trại thương mại"
+  },
+  {
+   "en": "Soil type (your best guess)",
+   "es": "Tipo de suelo (su mejor estimación)",
+   "vi": "Loại đất (ước đoán của bạn)"
+  },
+  {
+   "en": "Squeeze wet soil: gritty = sandy, sticky ribbon = clay, in between = loamy.",
+   "es": "Apriete tierra húmeda: arenosa = granulosa, arcillosa = forma una cinta pegajosa, franca = intermedia.",
+   "vi": "Bóp đất ướt: lạo xạo = đất cát, thành dải dính = đất sét, ở giữa = đất thịt."
+  },
+  {
+   "en": "Sandy",
+   "es": "Arenoso",
+   "vi": "Đất cát"
+  },
+  {
+   "en": "Loamy",
+   "es": "Franco",
+   "vi": "Đất thịt"
+  },
+  {
+   "en": "Clay",
+   "es": "Arcilloso",
+   "vi": "Đất sét"
+  },
+  {
+   "en": "Since your last test here:",
+   "es": "Desde su última prueba aquí:",
+   "vi": "Kể từ lần kiểm tra trước ở đây:"
+  },
+  {
+   "en": "I applied PPF",
+   "es": "Apliqué PPF",
+   "vi": "Tôi đã bón PPF"
+  },
+  {
+   "en": "No PPF (a comparison)",
+   "es": "Sin PPF (para comparar)",
+   "vi": "Không bón PPF (để so sánh)"
+  },
+  {
+   "en": "PPF applied on",
+   "es": "PPF aplicado el",
+   "vi": "Ngày bón PPF"
+  },
+  {
+   "en": "Gallons (undiluted)",
+   "es": "Galones (sin diluir)",
+   "vi": "Số gallon (chưa pha)"
+  },
+  {
+   "en": "+ Add another application",
+   "es": "+ Agregar otra aplicación",
+   "vi": "+ Thêm một lần bón"
+  },
+  {
+   "en": "How did the plants do?",
+   "es": "¿Cómo les fue a las plantas?",
+   "vi": "Cây phát triển thế nào?"
+  },
+  {
+   "en": "Pale or slow: seemed hungry",
+   "es": "Pálidas o lentas: parecían con hambre",
+   "vi": "Nhạt màu hoặc chậm lớn: có vẻ thiếu dinh dưỡng"
+  },
+  {
+   "en": "Healthy",
+   "es": "Sanas",
+   "vi": "Khỏe mạnh"
+  },
+  {
+   "en": "Very leafy, few fruits: too much",
+   "es": "Muchas hojas, pocos frutos: demasiado",
+   "vi": "Nhiều lá, ít quả: quá nhiều"
+  },
+  {
+   "en": "More details (optional)",
+   "es": "Más detalles (opcional)",
+   "vi": "Thêm chi tiết (tùy chọn)"
+  },
+  {
+   "en": "Sample date",
+   "es": "Fecha de la muestra",
+   "vi": "Ngày lấy mẫu"
+  },
+  {
+   "en": "I sampled different spots or a different depth than last time",
+   "es": "Tomé la muestra en otros puntos o a otra profundidad que la vez anterior",
+   "vi": "Tôi lấy mẫu ở chỗ khác hoặc độ sâu khác so với lần trước"
+  },
+  {
+   "en": "PPF went on how many square feet?",
+   "es": "¿En cuántos pies cuadrados se aplicó el PPF?",
+   "vi": "PPF được bón trên bao nhiêu feet vuông?"
+  },
+  {
+   "en": "Also added since the last test:",
+   "es": "También agregué desde la última prueba:",
+   "vi": "Cũng đã bón thêm kể từ lần kiểm tra trước:"
+  },
+  {
+   "en": "Compost",
+   "es": "Compost",
+   "vi": "Phân ủ"
+  },
+  {
+   "en": "Manure",
+   "es": "Estiércol",
+   "vi": "Phân chuồng"
+  },
+  {
+   "en": "Other fertilizer",
+   "es": "Otro fertilizante",
+   "vi": "Phân bón khác"
+  },
+  {
+   "en": "Lime",
+   "es": "Cal",
+   "vi": "Vôi"
+  },
+  {
+   "en": "Neighborhood",
+   "es": "Vecindario",
+   "vi": "Khu phố"
+  },
+  {
+   "en": "e.g. South Park",
+   "es": "p. ej. South Park",
+   "vi": "vd. South Park"
+  },
+  {
+   "en": "How is it grown?",
+   "es": "¿Cómo se cultiva?",
+   "vi": "Trồng theo cách nào?"
+  },
+  {
+   "en": "In-ground beds or field rows",
+   "es": "Camas en el suelo o hileras en el campo",
+   "vi": "Luống dưới đất hoặc hàng ngoài ruộng"
+  },
+  {
+   "en": "Raised beds",
+   "es": "Camas elevadas",
+   "vi": "Luống nâng"
+  },
+  {
+   "en": "Containers or pots",
+   "es": "Macetas o recipientes",
+   "vi": "Chậu hoặc thùng"
+  },
+  {
+   "en": "Anything unusual?",
+   "es": "¿Algo fuera de lo común?",
+   "vi": "Có gì bất thường không?"
+  },
+  {
+   "en": "e.g. flooded in March",
+   "es": "p. ej. se inundó en marzo",
+   "vi": "vd. bị ngập vào tháng Ba"
+  },
+  {
+   "en": "By saving, you confirm you followed the kit steps (soil mixed from several spots, same spots and depth as last time) and agree that these results and the site name are public on this website and may be used in DVSA research. No personal details are collected.",
+   "es": "Al guardar, confirma que siguió los pasos del kit (tierra mezclada de varios puntos, mismos puntos y profundidad que la vez anterior) y acepta que estos resultados y el nombre del sitio sean públicos en este sitio web y puedan usarse en investigaciones de DVSA. No se recopilan datos personales.",
+   "vi": "Khi lưu, bạn xác nhận đã làm theo các bước của kit (trộn đất từ nhiều chỗ, cùng chỗ và độ sâu như lần trước) và đồng ý rằng kết quả này cùng tên địa điểm được công khai trên trang web và có thể dùng trong nghiên cứu của DVSA. Không thu thập thông tin cá nhân."
+  },
+  {
+   "en": "Get application instructions",
+   "es": "Obtener instrucciones de aplicación",
+   "vi": "Nhận hướng dẫn bón"
+  },
+  {
+   "en": "Save my results and get instructions",
+   "es": "Guardar mis resultados y obtener instrucciones",
+   "vi": "Lưu kết quả và nhận hướng dẫn"
+  },
+  {
+   "en": "Tip:",
+   "es": "Consejo:",
+   "vi": "Mẹo:"
+  },
+  {
+   "en": "save this test under your garden's name in step {#} and test again next season. After {#} tests, the advice starts fitting your own soil.",
+   "es": "guarde esta prueba con el nombre de su huerto en el paso {#} y vuelva a analizar la próxima temporada. Después de {#} pruebas, los consejos empiezan a ajustarse a su propio suelo.",
+   "vi": "lưu lần kiểm tra này dưới tên khu vườn ở bước {#} và kiểm tra lại vào mùa sau. Sau {#} lần, lời khuyên sẽ bắt đầu phù hợp với đất của bạn."
+  },
+  {
+   "en": "Track my site",
+   "es": "Seguir mi sitio",
+   "vi": "Theo dõi địa điểm của tôi"
+  },
+  {
+   "en": "Did you know?",
+   "es": "¿Sabía que…?",
+   "vi": "Bạn có biết?"
+  },
+  {
+   "en": "{#} tests shared so far. The model gets a public check-up at {#}.",
+   "es": "{#} pruebas compartidas hasta ahora. El modelo recibe una revisión pública al llegar a {#}.",
+   "vi": "Đã chia sẻ {#} lần kiểm tra. Mô hình sẽ được kiểm tra công khai khi đạt {#}."
+  },
+  {
+   "en": "See it",
+   "es": "Verla",
+   "vi": "Xem"
+  },
+  {
+   "en": "Soil phosphorus changes slowly. A steady trend over a few years tells you more than any single test.",
+   "es": "El fósforo del suelo cambia despacio. Una tendencia estable a lo largo de varios años dice más que una sola prueba.",
+   "vi": "Phốt pho trong đất thay đổi chậm. Xu hướng ổn định qua vài năm cho biết nhiều hơn một lần kiểm tra."
+  },
+  {
+   "en": "Sample the same spots at the same depth each time. Often the biggest difference between two tests is where the soil came from.",
+   "es": "Tome muestras en los mismos puntos y a la misma profundidad cada vez. A menudo, la mayor diferencia entre dos pruebas es de dónde salió la tierra.",
+   "vi": "Mỗi lần hãy lấy mẫu ở cùng chỗ và cùng độ sâu. Khác biệt lớn nhất giữa hai lần kiểm tra thường là do đất lấy từ đâu."
+  },
+  {
+   "en": "Testing at the same time of year makes tests easier to compare, because nitrate rises and falls through the season.",
+   "es": "Analizar en la misma época del año facilita comparar, porque el nitrato sube y baja durante la temporada.",
+   "vi": "Kiểm tra vào cùng thời điểm trong năm giúp dễ so sánh hơn, vì nitrat tăng giảm theo mùa."
+  },
+  {
+   "en": "Watering PPF in within an hour keeps more of its nitrogen in the soil instead of the air.",
+   "es": "Regar el PPF en menos de una hora mantiene más nitrógeno en el suelo y no en el aire.",
+   "vi": "Tưới nước cho PPF thấm xuống trong vòng một giờ giữ được nhiều đạm trong đất hơn thay vì bay vào không khí."
+  },
+  {
+   "en": "A bed left without PPF on purpose is one of the most useful things to share: it shows what the soil does on its own.",
+   "es": "Una cama que se deja sin PPF a propósito es de lo más útil para compartir: muestra lo que hace el suelo por sí solo.",
+   "vi": "Một luống cố ý không bón PPF là một trong những dữ liệu hữu ích nhất để chia sẻ: nó cho thấy đất tự thay đổi thế nào."
+  },
+  {
+   "en": "Pale lower leaves can mean plants want more nitrogen. Lots of leaves and few fruits can mean too much.",
+   "es": "Las hojas de abajo pálidas pueden indicar falta de nitrógeno. Muchas hojas y pocos frutos pueden indicar exceso.",
+   "vi": "Lá phía dưới nhạt màu có thể là cây cần thêm đạm. Nhiều lá mà ít quả có thể là thừa đạm."
+  },
+  {
+   "en": "Organic matter feeds soil life, and soil life slowly releases nitrogen to your plants through the season.",
+   "es": "La materia orgánica alimenta la vida del suelo, y la vida del suelo libera nitrógeno poco a poco para sus plantas durante la temporada.",
+   "vi": "Chất hữu cơ nuôi sinh vật đất, và sinh vật đất từ từ nhả đạm cho cây trong suốt mùa."
+  },
+  {
+   "en": "Your PPF plan",
+   "es": "Su plan de PPF",
+   "vi": "Kế hoạch PPF của bạn"
+  },
+  {
+   "en": "Same-day plan (provisional)",
+   "es": "Plan del mismo día (provisional)",
+   "vi": "Kế hoạch trong ngày (tạm thời)"
+  },
+  {
+   "en": "Apply",
+   "es": "Aplique",
+   "vi": "Bón"
+  },
+  {
+   "en": "of PPF to your {#} sq ft bed, in",
+   "es": "de PPF en su cama de {#} pies cuadrados, en",
+   "vi": "PPF cho luống {#} feet vuông của bạn, chia làm"
+  },
+  {
+   "en": "of PPF to your {#} sq ft area, in",
+   "es": "de PPF en su área de {#} pies cuadrados, en",
+   "vi": "PPF cho khu vực {#} feet vuông của bạn, chia làm"
+  },
+  {
+   "en": "{#} dose",
+   "es": "{#} dosis",
+   "vi": "{#} lần"
+  },
+  {
+   "en": "{#} doses",
+   "es": "{#} dosis",
+   "vi": "{#} lần"
+  },
+  {
+   "en": "Each dose",
+   "es": "Cada dosis",
+   "vi": "Mỗi lần"
+  },
+  {
+   "en": "{#} gal PPF",
+   "es": "{#} gal de PPF",
+   "vi": "{#} gal PPF"
+  },
+  {
+   "en": "+ {#} gal water",
+   "es": "+ {#} gal de agua",
+   "vi": "+ {#} gal nước"
+  },
+  {
+   "en": "about {#} cups",
+   "es": "aprox. {#} tazas",
+   "vi": "khoảng {#} cốc"
+  },
+  {
+   "en": "about {#} cup",
+   "es": "aprox. {#} taza",
+   "vi": "khoảng {#} cốc"
+  },
+  {
+   "en": "about {#} gallon jug",
+   "es": "aprox. {#} bidón de un galón",
+   "vi": "khoảng {#} can một gallon"
+  },
+  {
+   "en": "about {#} gallon jugs",
+   "es": "aprox. {#} bidones de un galón",
+   "vi": "khoảng {#} can một gallon"
+  },
+  {
+   "en": "about {#} five-gallon bucket",
+   "es": "aprox. {#} cubeta de cinco galones",
+   "vi": "khoảng {#} xô năm gallon"
+  },
+  {
+   "en": "about {#} five-gallon buckets",
+   "es": "aprox. {#} cubetas de cinco galones",
+   "vi": "khoảng {#} xô năm gallon"
+  },
+  {
+   "en": "of PPF,",
+   "es": "de PPF,",
+   "vi": "PPF,"
+  },
+  {
+   "en": "of water,",
+   "es": "de agua,",
+   "vi": "nước,"
+  },
+  {
+   "en": "({#} part PPF to {#} parts water).",
+   "es": "({#} parte de PPF por {#} partes de agua).",
+   "vi": "({#} phần PPF với {#} phần nước)."
+  },
+  {
+   "en": "When",
+   "es": "Cuándo",
+   "vi": "Khi nào"
+  },
+  {
+   "en": "Then",
+   "es": "Después",
+   "vi": "Sau đó"
+  },
+  {
+   "en": "Harvest",
+   "es": "Cosecha",
+   "vi": "Thu hoạch"
+  },
+  {
+   "en": "water it in or rake it in within {#} hour",
+   "es": "riegue o incorpore con rastrillo en menos de {#} hora",
+   "vi": "tưới nước hoặc cào xới vào đất trong vòng {#} giờ"
+  },
+  {
+   "en": "wait {#} days after the last dose",
+   "es": "espere {#} días después de la última dosis",
+   "vi": "chờ {#} ngày sau lần bón cuối"
+  },
+  {
+   "en": "Why {#} days?",
+   "es": "¿Por qué {#} días?",
+   "vi": "Vì sao {#} ngày?"
+  },
+  {
+   "en": "It isn't arbitrary, but it is borrowed. It is the US organic rule for",
+   "es": "No es arbitrario, pero es prestado. Es la regla orgánica de EE. UU. para el",
+   "vi": "Con số này không tùy tiện, nhưng được mượn. Đó là quy định hữu cơ của Hoa Kỳ cho"
+  },
+  {
+   "en": "raw manure",
+   "es": "estiércol crudo",
+   "vi": "phân chuồng tươi"
+  },
+  {
+   "en": "(USDA National Organic Program): {#} days before harvesting crops that touch the soil and {#} days for crops that don't. We use it as a cautious stand-in because this PPF is not yet confirmed as heat-treated. US rules don't set a waiting time specifically for food-waste digestate.",
+   "es": "(Programa Orgánico Nacional del USDA): {#} días antes de cosechar cultivos que tocan el suelo y {#} días para los que no. Lo usamos como sustituto prudente porque aún no se ha confirmado que este PPF tenga tratamiento térmico. Las reglas de EE. UU. no fijan un tiempo de espera específico para el digestato de restos de comida.",
+   "vi": "(Chương trình Hữu cơ Quốc gia USDA): {#} ngày trước khi thu hoạch cây chạm đất và {#} ngày cho cây không chạm đất. Chúng tôi dùng con số này cho thận trọng vì PPF này chưa được xác nhận là đã xử lý nhiệt. Quy định Hoa Kỳ không đặt thời gian chờ riêng cho digestate từ rác thải thực phẩm."
+  },
+  {
+   "en": "Once a batch passes the safety tests posted on this site (metals, E. coli and Salmonella), it will have been checked far more thoroughly than raw manure, which is usually spread with no testing at all.",
+   "es": "Cuando un lote pasa las pruebas de seguridad publicadas en este sitio (metales, E. coli y Salmonella), habrá sido revisado mucho más a fondo que el estiércol crudo, que por lo general se esparce sin ninguna prueba.",
+   "vi": "Khi một lô đạt các kiểm tra an toàn đăng trên trang này (kim loại, E. coli và Salmonella), lô đó đã được kiểm tra kỹ hơn nhiều so với phân chuồng tươi, vốn thường được rải mà không kiểm tra gì."
+  },
+  {
+   "en": "See the safety tests",
+   "es": "Ver las pruebas de seguridad",
+   "vi": "Xem các kiểm tra an toàn"
+  },
+  {
+   "en": "⚠ Please note",
+   "es": "⚠ Tenga en cuenta",
+   "vi": "⚠ Xin lưu ý"
+  },
+  {
+   "en": "Digestate values are placeholders, not DVSA lab results. Do not apply based on these numbers.",
+   "es": "Los valores del digestato son provisionales, no resultados de laboratorio de DVSA. No lo aplique según estos números.",
+   "vi": "Giá trị digestate chỉ là tạm thời, không phải kết quả phòng thí nghiệm của DVSA. Không bón dựa trên các con số này."
+  },
+  {
+   "en": "This digestate has not been pasteurised or heat-treated. Apply it only before planting, worked into the soil, never on growing plants.",
+   "es": "Este digestato no ha sido pasteurizado ni tratado con calor. Aplíquelo solo antes de sembrar, incorporado al suelo, nunca sobre plantas en crecimiento.",
+   "vi": "Digestate này chưa được thanh trùng hay xử lý nhiệt. Chỉ bón trước khi trồng, xới vào đất, không bao giờ bón lên cây đang lớn."
+  },
+  {
+   "en": "Provisional: based on kit colour bands or missing results, so it leans cautious. Lab results will firm it up.",
+   "es": "Provisional: se basa en bandas de color del kit o en resultados que faltan, así que es prudente. Los resultados de laboratorio lo precisarán.",
+   "vi": "Tạm thời: dựa trên dải màu của kit hoặc kết quả còn thiếu, nên thiên về thận trọng. Kết quả phòng thí nghiệm sẽ làm rõ hơn."
+  },
+  {
+   "en": "What's estimated",
+   "es": "Qué se estimó",
+   "vi": "Những gì được ước tính"
+  },
+  {
+   "en": "Step-by-step instructions",
+   "es": "Instrucciones paso a paso",
+   "vi": "Hướng dẫn từng bước"
+  },
+  {
+   "en": "For each dose, measure",
+   "es": "Para cada dosis, mida",
+   "vi": "Mỗi lần bón, đong"
+  },
+  {
+   "en": "Mix it with",
+   "es": "Mézclelo con",
+   "vi": "Pha với"
+  },
+  {
+   "en": "Water the bed lightly first so the soil is moist. Don't apply on top of straw mulch.",
+   "es": "Riegue primero la cama ligeramente para que el suelo esté húmedo. No lo aplique sobre mantillo de paja.",
+   "vi": "Tưới nhẹ luống trước để đất ẩm. Không bón lên lớp phủ rơm."
+  },
+  {
+   "en": "Pour the mix evenly onto the soil, not on leaves or anything you will eat.",
+   "es": "Vierta la mezcla de forma pareja sobre el suelo, no sobre las hojas ni nada que vaya a comer.",
+   "vi": "Đổ đều hỗn hợp lên đất, không đổ lên lá hay bất cứ thứ gì bạn sẽ ăn."
+  },
+  {
+   "en": "Within {#} hour, water it in well or rake it into the top few inches of soil, so the nitrogen stays in the soil.",
+   "es": "En menos de {#} hora, riegue bien o incorpórelo con rastrillo en las primeras pulgadas del suelo, para que el nitrógeno se quede en el suelo.",
+   "vi": "Trong vòng {#} giờ, tưới thật kỹ hoặc cào xới vào vài inch đất mặt để đạm ở lại trong đất."
+  },
+  {
+   "en": "Skip a dose if heavy rain is forecast within {#} hours.",
+   "es": "Sáltese una dosis si se pronostica lluvia fuerte en las próximas {#} horas.",
+   "vi": "Bỏ qua một lần bón nếu dự báo có mưa lớn trong vòng {#} giờ."
+  },
+  {
+   "en": "Wait at least",
+   "es": "Espere al menos",
+   "vi": "Chờ ít nhất"
+  },
+  {
+   "en": "{#} days",
+   "es": "{#} días",
+   "vi": "{#} ngày"
+  },
+  {
+   "en": "after the last dose before harvesting.",
+   "es": "después de la última dosis antes de cosechar.",
+   "vi": "sau lần bón cuối trước khi thu hoạch."
+  },
+  {
+   "en": "Store PPF in a closed container. Wear gloves, and wash hands and produce afterward.",
+   "es": "Guarde el PPF en un recipiente cerrado. Use guantes y lávese las manos y lave los productos después.",
+   "vi": "Cất PPF trong thùng đậy kín. Đeo găng tay, sau đó rửa tay và rửa rau quả."
+  },
+  {
+   "en": "Keep people and pets off the area until it has been watered in and has dried.",
+   "es": "Mantenga a personas y mascotas fuera del área hasta que se haya regado y esté seca.",
+   "vi": "Không cho người và vật nuôi vào khu vực cho đến khi đã tưới nước và khô."
+  },
+  {
+   "en": "Apply in spring or early summer while the grass is growing, then water it in.",
+   "es": "Aplíquelo en primavera o a principios del verano mientras el césped crece, y luego riegue.",
+   "vi": "Bón vào mùa xuân hoặc đầu hè khi cỏ đang mọc, rồi tưới nước."
+  },
+  {
+   "en": "spring or early summer, while it's growing",
+   "es": "primavera o principios del verano, mientras crece",
+   "vi": "mùa xuân hoặc đầu hè, khi cỏ đang mọc"
+  },
+  {
+   "en": "Space doses at least {#} days apart, all before planting. Plan ahead: {#} doses take about {#} days.",
+   "es": "Separe las dosis al menos {#} días, todas antes de sembrar. Planifique: {#} dosis toman unos {#} días.",
+   "vi": "Các lần bón cách nhau ít nhất {#} ngày, tất cả trước khi trồng. Hãy lên kế hoạch: {#} lần bón mất khoảng {#} ngày."
+  },
+  {
+   "en": "{#}+ days apart, all before planting (about {#} days in total)",
+   "es": "con {#}+ días de separación, todas antes de sembrar (unos {#} días en total)",
+   "vi": "cách nhau {#}+ ngày, tất cả trước khi trồng (tổng cộng khoảng {#} ngày)"
+  },
+  {
+   "en": "About your soil",
+   "es": "Sobre su suelo",
+   "vi": "Về đất của bạn"
+  },
+  {
+   "en": "pH:",
+   "es": "pH:",
+   "vi": "pH:"
+  },
+  {
+   "en": "Phosphorus:",
+   "es": "Fósforo:",
+   "vi": "Phốt pho:"
+  },
+  {
+   "en": "Potassium:",
+   "es": "Potasio:",
+   "vi": "Kali:"
+  },
+  {
+   "en": "Microbial biomass:",
+   "es": "Biomasa microbiana:",
+   "vi": "Sinh khối vi sinh vật:"
+  },
+  {
+   "en": "Nitrogen:",
+   "es": "Nitrógeno:",
+   "vi": "Đạm:"
+  },
+  {
+   "en": "medium.",
+   "es": "medio.",
+   "vi": "trung bình."
+  },
+  {
+   "en": "fair.",
+   "es": "regular.",
+   "vi": "khá."
+  },
+  {
+   "en": "Soil pH is in the good range for most vegetables.",
+   "es": "El pH del suelo está en un buen rango para la mayoría de las hortalizas.",
+   "vi": "pH đất nằm trong khoảng tốt cho hầu hết các loại rau."
+  },
+  {
+   "en": "Organic matter is under {#}%. Add compost too: liquid digestate adds nutrients but little lasting carbon.",
+   "es": "La materia orgánica está por debajo del {#}%. Agregue también compost: el digestato líquido aporta nutrientes pero poco carbono duradero.",
+   "vi": "Chất hữu cơ dưới {#}%. Hãy bón thêm phân ủ: digestate dạng lỏng bổ sung dinh dưỡng nhưng ít carbon lâu dài."
+  },
+  {
+   "en": "Next soil test:",
+   "es": "Próxima prueba de suelo:",
+   "vi": "Lần kiểm tra đất tới:"
+  },
+  {
+   "en": "this plan should raise soil phosphorus by about {#} ppm and potassium by about {#} ppm (estimate from international averages). Test again next year and share it to check!",
+   "es": "este plan debería subir el fósforo del suelo unos {#} ppm y el potasio unos {#} ppm (estimado con promedios internacionales). ¡Vuelva a analizar el próximo año y compártalo para comprobarlo!",
+   "vi": "kế hoạch này sẽ làm tăng phốt pho trong đất khoảng {#} ppm và kali khoảng {#} ppm (ước tính theo số trung bình quốc tế). Hãy kiểm tra lại vào năm sau và chia sẻ để đối chiếu!"
+  },
+  {
+   "en": "No safety test results have been posted for the digestate yet.",
+   "es": "Todavía no se han publicado resultados de seguridad del digestato.",
+   "vi": "Chưa có kết quả kiểm tra an toàn nào của digestate được đăng."
+  },
+  {
+   "en": "Show the math",
+   "es": "Ver los cálculos",
+   "vi": "Xem cách tính"
+  },
+  {
+   "en": "Print these instructions",
+   "es": "Imprimir estas instrucciones",
+   "vi": "In hướng dẫn này"
+  },
+  {
+   "en": "Phosphorus: kit band (medium)",
+   "es": "Fósforo: banda del kit (medio)",
+   "vi": "Phốt pho: dải màu kit (trung bình)"
+  },
+  {
+   "en": "Potassium: kit band (medium)",
+   "es": "Potasio: banda del kit (medio)",
+   "vi": "Kali: dải màu kit (trung bình)"
+  },
+  {
+   "en": "Organic matter: kit band (medium)",
+   "es": "Materia orgánica: banda del kit (medio)",
+   "vi": "Chất hữu cơ: dải màu kit (trung bình)"
+  },
+  {
+   "en": "Lead: kit screen (low)",
+   "es": "Plomo: prueba del kit (bajo)",
+   "vi": "Chì: thử bằng kit (thấp)"
+  },
+  {
+   "en": "Arsenic: not known",
+   "es": "Arsénico: desconocido",
+   "vi": "Asen: chưa biết"
+  },
+  {
+   "en": "Nitrate",
+   "es": "Nitrato",
+   "vi": "Nitrat"
+  },
+  {
+   "en": "This kit cannot test arsenic, so the plan stays provisional for food beds until a lab or a free WA Ecology screening confirms lead and arsenic.",
+   "es": "Este kit no puede medir arsénico, así que el plan sigue siendo provisional para camas de alimentos hasta que un laboratorio o una prueba gratuita de Ecología de WA confirme el plomo y el arsénico.",
+   "vi": "Bộ kit này không đo được asen, nên kế hoạch vẫn là tạm thời cho luống trồng thực phẩm cho đến khi phòng thí nghiệm hoặc chương trình sàng lọc miễn phí của Sở Sinh thái WA xác nhận chì và asen."
+  },
+  {
+   "en": "PPF batch library",
+   "es": "Biblioteca de lotes de PPF",
+   "vi": "Thư viện các lô PPF"
+  },
+  {
+   "en": "Find your batch by the name or date on the container label. Each batch shows its safety test, its use-by date, and whether it is OK to use.",
+   "es": "Busque su lote por el nombre o la fecha de la etiqueta del recipiente. Cada lote muestra su prueba de seguridad, su fecha límite de uso y si se puede usar.",
+   "vi": "Tìm lô của bạn theo tên hoặc ngày trên nhãn thùng. Mỗi lô hiển thị kết quả kiểm tra an toàn, hạn sử dụng và có dùng được hay không."
+  },
+  {
+   "en": "Search",
+   "es": "Buscar",
+   "vi": "Tìm kiếm"
+  },
+  {
+   "en": "No batches have been posted yet.",
+   "es": "Todavía no se han publicado lotes.",
+   "vi": "Chưa có lô nào được đăng."
+  },
+  {
+   "en": "Questions? Contact DVSA (contact details coming soon)",
+   "es": "¿Preguntas? Contacte a DVSA (datos de contacto próximamente)",
+   "vi": "Có câu hỏi? Liên hệ DVSA (thông tin liên hệ sắp có)"
+  },
+  {
+   "en": "Questions? Contact DVSA",
+   "es": "¿Preguntas? Contacte a DVSA",
+   "vi": "Có câu hỏi? Liên hệ DVSA"
+  },
+  {
+   "en": "Built for the Duwamish Valley Sustainability Association community-garden digestate study.",
+   "es": "Creado para el estudio de digestato en huertos comunitarios de la Duwamish Valley Sustainability Association.",
+   "vi": "Được xây dựng cho nghiên cứu digestate trong vườn cộng đồng của Duwamish Valley Sustainability Association."
+  },
+  {
+   "en": "Rules version",
+   "es": "Versión de las reglas",
+   "vi": "Phiên bản quy tắc"
+  },
+  {
+   "en": "Gardeners and farmers who get careful soil test results can save them from the calculator (step {#}, \"Track this site over time\"). Repeat tests at the same site show how soil really changes after digestate, and help tune the calculator to local soils.",
+   "es": "Quienes cultivan y obtienen resultados cuidadosos pueden guardarlos desde la calculadora (paso {#}, \"Dar seguimiento a este sitio\"). Las pruebas repetidas en el mismo sitio muestran cómo cambia realmente el suelo tras el digestato y ayudan a ajustar la calculadora a los suelos locales.",
+   "vi": "Người làm vườn và nông dân có kết quả kiểm tra cẩn thận có thể lưu chúng từ máy tính (bước {#}, \"Theo dõi địa điểm này theo thời gian\"). Kiểm tra lặp lại ở cùng địa điểm cho thấy đất thực sự thay đổi thế nào sau khi bón digestate, và giúp máy tính phù hợp với đất địa phương."
+  },
+  {
+   "en": "Sites",
+   "es": "Sitios",
+   "vi": "Các địa điểm"
+  },
+  {
+   "en": "No sites yet. Be the first: tick \"Track this site over time\" in the calculator.",
+   "es": "Aún no hay sitios. Sea el primero: marque \"Dar seguimiento a este sitio\" en la calculadora.",
+   "vi": "Chưa có địa điểm nào. Hãy là người đầu tiên: đánh dấu \"Theo dõi địa điểm này theo thời gian\" trong máy tính."
+  },
+  {
+   "en": "Model check",
+   "es": "Revisión del modelo",
+   "vi": "Kiểm tra mô hình"
+  },
+  {
+   "en": "soil tests shared from",
+   "es": "pruebas de suelo compartidas desde",
+   "vi": "lần kiểm tra đất được chia sẻ từ"
+  },
+  {
+   "en": "soil test shared from",
+   "es": "prueba de suelo compartida desde",
+   "vi": "lần kiểm tra đất được chia sẻ từ"
+  },
+  {
+   "en": "sites so far.",
+   "es": "sitios hasta ahora.",
+   "vi": "địa điểm cho đến nay."
+  },
+  {
+   "en": "site so far.",
+   "es": "sitio hasta ahora.",
+   "vi": "địa điểm cho đến nay."
+  },
+  {
+   "en": "See them all",
+   "es": "Verlos todos",
+   "vi": "Xem tất cả"
+  },
+  {
+   "en": "Step {#} of {#}",
+   "es": "Paso {#} de {#}",
+   "vi": "Bước {#} / {#}"
+  },
+  {
+   "en": "Your last numbers from this device are filled in.",
+   "es": "Se completaron sus últimos números de este dispositivo.",
+   "vi": "Các số liệu bạn nhập lần trước trên thiết bị này đã được điền sẵn."
+  },
+  {
+   "en": "Start fresh",
+   "es": "Empezar de nuevo",
+   "vi": "Bắt đầu lại"
+  }
+ ]
+}
