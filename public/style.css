@@ -205,3 +205,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 footer, .site-footer { color:#555; }
 .plan-lines small.everyday span { display:inline; min-width:0; font-weight:inherit; color:inherit; }
 .plan-lines details.why { display:block; }
+/* Step indicator, remembered inputs, tick-off steps, kit icons */
+.step-now { position:sticky; top:0; z-index:5; margin:.5rem 0; padding:.35rem .7rem; background:var(--bg); color:var(--soil); font-weight:700; font-size:.95rem; border-bottom:1px solid var(--border); }
+.step-now:empty { display:none; }
+.remembered { font-size:.95rem; color:var(--muted); margin:.4rem 0; }
+.remembered button.link { font-size:.95rem; margin-left:.3rem; }
+ol.steps { list-style:none; padding-left:0; }
+ol.steps label.tick { display:flex; gap:.7rem; align-items:flex-start; font-weight:400; margin:0; padding:.35rem 0; cursor:pointer; min-height:44px; }
+ol.steps label.tick input { width:22px; height:22px; flex:0 0 22px; margin:.1rem 0 0; }
+ol.steps label.tick input:checked + span { color:var(--muted); text-decoration:line-through; }
+.kit h2 { display:flex; align-items:center; gap:.5rem; }
+.kit-icon { flex:0 0 auto; color:var(--green); }
+@media print { .step-now, .remembered { display:none; } ol.steps label.tick input { display:none; } }

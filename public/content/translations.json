@@ -1645,6 +1645,21 @@
    "en": "See them all",
    "es": "Verlos todos",
    "vi": "Xem tất cả"
+  },
+  {
+   "en": "Step {#} of {#}",
+   "es": "Paso {#} de {#}",
+   "vi": "Bước {#} / {#}"
+  },
+  {
+   "en": "Your last numbers from this device are filled in.",
+   "es": "Se completaron sus últimos números de este dispositivo.",
+   "vi": "Các số liệu bạn nhập lần trước trên thiết bị này đã được điền sẵn."
+  },
+  {
+   "en": "Start fresh",
+   "es": "Empezar de nuevo",
+   "vi": "Bắt đầu lại"
   }
  ]
 }

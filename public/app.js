@@ -235,6 +235,42 @@
   let lastSoil = null;
   const Share = window.ShareResults.setup({ form, getSoil: () => lastSoil, kitSlug: kit ? kit.slug : "lab", D, R, DATA, site: thisSite });
 
+  // ---- "Step N of 5": follows the section being filled in or scrolled to ----
+  const stepNow = document.getElementById("step-now");
+  const steps = () => [...form.querySelectorAll(":scope > fieldset")].filter(f => !f.hidden).map(f => ({ f, n: parseInt(f.querySelector("legend").textContent, 10) })).filter(x => x.n);
+  const showStep = f => { const all = steps(), cur = all.find(x => x.f === f) || all[0]; if (cur) stepNow.textContent = `Step ${cur.n} of ${Math.max(...all.map(x => x.n))}`; };
+  form.addEventListener("focusin", e => showStep(e.target.closest("form > fieldset")));
+  window.addEventListener("scroll", () => { const y = innerHeight * 0.35, cur = steps().filter(x => x.f.getBoundingClientRect().top < y).pop(); showStep(cur ? cur.f : null); }, { passive: true });
+  showStep(null);
+
+  // ---- Remember the last numbers typed in this browser (per kit), with "Start fresh" ----
+  const MEM = "lastSoilInputs";
+  const kitKey = kit ? kit.slug : "lab";
+  const fields = () => [...form.elements].filter(el => el.name && !el.closest("#share") && el.type !== "submit" && el.type !== "button");
+  const saveInputs = () => {
+    const values = {};
+    for (const el of fields()) { if (el.type === "radio") { if (el.checked) values[el.name] = el.value; } else if (el.type === "checkbox") values[el.name] = el.checked; else values[el.name] = el.value; }
+    const modes = Object.fromEntries([...document.querySelectorAll(".field.banded")].map(d => [d.dataset.field, d.dataset.mode]));
+    try { localStorage.setItem(MEM, JSON.stringify({ kit: kitKey, values, modes })); } catch {}
+  };
+  form.addEventListener("change", e => { if (!e.target.closest("#share")) saveInputs(); });
+  form.addEventListener("click", e => { if (e.target.closest(".swap, #fill-example")) setTimeout(saveInputs, 0); });
+  let mem = null; try { mem = JSON.parse(localStorage.getItem(MEM) || "null"); } catch {}
+  if (mem && mem.kit === kitKey && mem.values) {
+    for (const [f, m] of Object.entries(mem.modes || {})) { const d = document.querySelector(`.field.banded[data-field="${f}"]`); if (d && !d.hidden && d.dataset.mode !== m) d.querySelector(".swap").click(); }
+    for (const el of fields()) {
+      if (!(el.name in mem.values)) continue;
+      const v = mem.values[el.name];
+      if (el.type === "radio") el.checked = el.value === v; else if (el.type === "checkbox") el.checked = !!v; else if ([...(el.options || [])].length ? [...el.options].some(o => o.value === v) : true) el.value = v;
+    }
+    const note = document.getElementById("remembered");
+    note.hidden = false;
+    note.querySelector("button").addEventListener("click", () => {
+      try { localStorage.removeItem(MEM); } catch {}
+      const u = new URL(location.href); location.href = u.toString();
+    });
+  }
+
   function timingSteps(r) {
     if (!r.isFood) {
       return r.applications === 1 ? `<li>Apply in spring or early summer while the grass is growing, then water it in.</li>`
@@ -345,6 +381,13 @@
         <p><small>Rule values: version ${esc(R.version)}), based on OSU EM 9235, EM 8954, EC 1478, SRUC TN699, FAO 61, WA Ecology and USDA/FDA rules.</small></p>
       </details>
       <button class="print" onclick="window.print()">Print these instructions</button>`;
+    // Step-by-step as a tick-off checklist (big tap targets on a phone).
+    out.querySelectorAll("ol.steps > li").forEach(li => {
+      const label = document.createElement("label"); label.className = "tick";
+      const box = document.createElement("input"); box.type = "checkbox";
+      const span = document.createElement("span"); while (li.firstChild) span.appendChild(li.firstChild);
+      label.append(box, span); li.appendChild(label);
+    });
     out.hidden = false;
     out.scrollIntoView({ behavior: "smooth" });
   }
