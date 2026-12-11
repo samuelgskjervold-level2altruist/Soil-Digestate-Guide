@@ -651,6 +651,44 @@ content:
   - name: unknownSaltsRateFactor
     label: Rate multiplier when soil salts are unknown (0–1) [Guess]
     type: number
+  - name: learning
+    label: Shared soil data tuning (see README "Shared soil data")
+    type: object
+    fields:
+    - name: enabled
+      label: Use shared soil data to tune the calculator
+      type: boolean
+    - name: minPairsToStart
+      label: Repeat tests needed before any tuning starts
+      type: number
+    - name: minPairsForSite
+      label: Repeat tests at one site before that site gets its own tuning
+      type: number
+    - name: priorStrength
+      label: How strongly to stick to the starting values (higher = more cautious)
+      type: number
+    - name: minDaysBetweenTests
+      label: Shortest gap between two tests to compare (days)
+      type: number
+    - name: maxDaysBetweenTests
+      label: Longest gap between two tests to compare (days)
+      type: number
+    - name: minP2O5Applied_lb100
+      label: Smallest phosphate amount worth measuring (lb P2O5 per 100 sq ft)
+      type: number
+    - name: minK2OApplied_lb100
+      label: Smallest potash amount worth measuring (lb K2O per 100 sq ft)
+      type: number
+    - name: pResponse_ppmPerLb_per100sqft
+      label: 'Starting value: soil P rise (ppm) per lb P2O5 per 100 sq ft [Derived: ~18 lb P2O5/acre per ppm]'
+      type: number
+    - name: kResponse_ppmPerLb_per100sqft
+      label: 'Starting value: soil K rise (ppm) per lb K2O per 100 sq ft [Derived: ~8 lb K2O/acre per ppm]'
+      type: number
+    - name: areas
+      label: Areas people can choose for a new site
+      type: string
+      list: true
 - name: home
   label: Home page
   type: file
@@ -901,3 +939,24 @@ content:
           - value: hidden
             label: Not in this kit
     list: true
+- name: soildatasettings
+  label: Shared soil data (staff controls)
+  type: file
+  path: public/content/soil-data-settings.json
+  format: json
+  fields:
+  - name: sharingOpen
+    label: Sharing is open (untick to pause new shares, e.g. if spam arrives)
+    type: boolean
+  - name: leftOut
+    label: Results left out (copy the result's id from the site's history page)
+    type: object
+    list: true
+    fields:
+    - name: id
+      label: Result id
+      type: string
+      required: true
+    - name: reason
+      label: Why it was left out
+      type: string

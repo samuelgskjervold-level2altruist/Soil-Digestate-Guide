@@ -4,7 +4,7 @@
   "description": "Static site: no dependencies and no build step. Vercel serves public/ as-is.",
   "scripts": {
     "build": "echo 'Static site: nothing to build'",
-    "test": "node test/calc.test.js && node test/staff-upload.test.js",
+    "test": "node test/calc.test.js && node test/staff-upload.test.js && node test/learning.test.js",
     "start": "npx serve public"
   }
 }

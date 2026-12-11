@@ -118,3 +118,17 @@ body.staff fieldset.big { background:transparent; }
 body.staff fieldset.big legend { color:var(--text); font-size:1.15rem; padding:0; }
 body.staff label.radio, body.staff label.check { display:flex; align-items:center; gap:.7rem; }
 body.staff label.radio input, body.staff label.check input { width:auto; margin:0 .2rem; }
+
+/* ---------- Shared soil data ("I got good data!") ---------- */
+.share { background:var(--card); border:2px dashed var(--green); border-radius:8px; padding:1rem 1.2rem; margin-top:1rem; }
+.share h2 { margin-top:0; color:var(--green); }
+.share label.check, .share label.radio { display:flex; align-items:center; gap:.6rem; font-weight:400; }
+.share label.check input, .share label.radio input { width:auto; margin:0; transform:scale(1.25); }
+.share-toggle { font-size:1.1rem; font-weight:700 !important; }
+.share .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+.share-done .code, .code { font-family: ui-monospace, Menlo, Consolas, monospace; background:#f3efe6; padding:.1rem .35rem; border-radius:4px; }
+.scroll { overflow-x:auto; }
+table.history td, table.history th { white-space:nowrap; font-size:.9rem; }
+table.history td:last-child { white-space:normal; min-width:12rem; }
+.muted { color:#777; }
+@media print { .share { display:none; } }

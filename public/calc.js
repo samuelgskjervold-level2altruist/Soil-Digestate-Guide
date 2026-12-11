@@ -43,7 +43,7 @@
     return { items, failed, overall };
   }
 
-  function calculate(soil, dig, R, tox) {
+  function calculate(soil, dig, R, tox, local) {
     const stops = [], warnings = [], notes = [];
     soil = { ...soil };
 
@@ -173,6 +173,20 @@
       if (capL < L100) { L100 = capL; limitedBy = "phosphorus"; notes.push("Soil phosphorus is already " + pBand + ", so the dose is capped. Make up any nitrogen shortfall with a low-phosphorus source."); }
     }
 
+    // Local soil data (learn.js): how much soil P actually rises per lb of P2O5 applied.
+    // Until enough good repeat tests exist, local is inactive and nothing here changes the dose.
+    const L = R.learning || {};
+    const pResp = local && local.P ? local.P : { value: L.pResponse_ppmPerLb_per100sqft || 24.2, active: false, source: "international averages" };
+    const kResp = local && local.K ? local.K : { value: L.kResponse_ppmPerLb_per100sqft || 54.4, active: false, source: "international averages" };
+    if (pResp.active && L.enabled !== false && has(soil.p_ppm) && p2o5 > 0 && pBand !== "very excessive") {
+      const roomPpm = Math.max(0, P.excessive - soil.p_ppm);
+      const capL = (roomPpm / pResp.value) * G_PER_LB / p2o5;
+      if (capL < L100) {
+        L100 = capL; limitedBy = "phosphorus build-up (local data)";
+        notes.push(`Repeat soil tests shared by local growers show phosphorus building up, so the dose is capped to keep this bed below ${P.excessive} ppm. Make up any nitrogen shortfall with a low-phosphorus source.`);
+      }
+    }
+
     // K
     const K = R.soilK_ppm;
     const kBand = !has(soil.k_ppm) ? "unknown" : soil.k_ppm > K.excessive ? "excessive" : soil.k_ppm > K.high ? "high" : soil.k_ppm < K.low ? "low" : "medium";
@@ -221,6 +235,8 @@
     if (has(soil.om_pct) && soil.om_pct < R.lowOM_pct) notes.push("Organic matter is under 3%. Add compost too: liquid digestate adds nutrients but little lasting carbon.");
 
     const totalL = L100 * per100;
+    const projectedPRise_ppm = p2o5 > 0 ? L100 * p2o5 / G_PER_LB * pResp.value : 0;
+    const projectedKRise_ppm = k2o > 0 ? L100 * k2o / G_PER_LB * kResp.value : 0;
     const perAppL = nApps ? totalL / nApps : 0;
     if (dig.isPlaceholder) warnings.unshift("Digestate values are placeholders, not DVSA lab results. Do not apply based on these numbers.");
 
@@ -243,7 +259,9 @@
       perApp_L: round(perAppL, 2), perApp_gal: round(perAppL / L_PER_GAL, 2),
       perAppWater_L: round(perAppL * dilutionParts, 1), perAppWater_gal: round(perAppL * dilutionParts / L_PER_GAL, 1),
       pathogenClass: cls, harvestDays: isFood ? harvestDays : 0, isFood,
-      provisional, isProvisional: provisional.length > 0, foodBedRestricted
+      provisional, isProvisional: provisional.length > 0, foodBedRestricted,
+      projectedPRise_ppm: round(projectedPRise_ppm, 1), projectedKRise_ppm: round(projectedKRise_ppm, 1),
+      projectionSource: pResp.source, localDataActive: !!pResp.active
     };
   }
 

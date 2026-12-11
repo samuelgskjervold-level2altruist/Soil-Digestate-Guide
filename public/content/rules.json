@@ -313,5 +313,24 @@
       "high": 4
     }
   },
-  "unknownSaltsRateFactor": 0.75
+  "unknownSaltsRateFactor": 0.75,
+  "learning": {
+    "enabled": true,
+    "minPairsToStart": 5,
+    "minPairsForSite": 2,
+    "priorStrength": 10,
+    "minDaysBetweenTests": 60,
+    "maxDaysBetweenTests": 730,
+    "minP2O5Applied_lb100": 0.02,
+    "minK2OApplied_lb100": 0.02,
+    "pResponse_ppmPerLb_per100sqft": 24.2,
+    "kResponse_ppmPerLb_per100sqft": 54.4,
+    "areas": [
+      "South Park",
+      "Georgetown",
+      "Elsewhere in Seattle",
+      "Elsewhere in King County",
+      "Outside King County"
+    ]
+  }
 }

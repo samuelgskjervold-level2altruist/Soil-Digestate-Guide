@@ -17,7 +17,7 @@ window.Site = (function () {
 
   function header(active, H) {
     const el = document.getElementById("site-header");
-    const links = [["index.html", "Home"], ["kits.html", "Soil test kits"], ["calculator.html", "Calculator"], ["index.html#safety", "PPF safety results"]];
+    const links = [["index.html", "Home"], ["kits.html", "Soil test kits"], ["calculator.html", "Calculator"], ["index.html#safety", "PPF safety results"], ["data.html", "Shared soil data"]];
     el.innerHTML = `
       <a class="brand" href="index.html">${H.logoUrl ? `<img src="${esc(H.logoUrl)}" alt="" class="logo">` : ""}<span>${esc(H.siteName || "DVSA Soil & Digestate")}</span></a>
       <nav>${links.map(([href, label]) => `<a href="${href}"${href === active ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;

@@ -11,6 +11,15 @@
   if (P.title) document.title = P.title;
   document.getElementById("rules-version").textContent = R.version;
 
+  // ---- Shared soil data (learn.js). Missing or broken data file just means "no local data yet". ----
+  const SL = window.SoilLearning;
+  const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [rawData, dataSettings] = await Promise.all([getJSON("data/soil-records.json"), getJSON("content/soil-data-settings.json")]);
+  const DATA = SL.applySettings(rawData || { sites: [], records: [] }, dataSettings || {});
+  const siteParam = (new URLSearchParams(location.search).get("site") || "").toLowerCase();
+  const thisSite = siteParam ? SL.findSite(DATA, siteParam) : null;
+  const local = SL.estimate(DATA, R, thisSite ? { site: thisSite.code, area: thisSite.area } : {});
+
   const form = document.getElementById("soil-form");
   const out = document.getElementById("result");
   const addOpt = (sel, value, text, selected) => { const o = document.createElement("option"); o.value = value; o.textContent = text; o.selected = !!selected; sel.appendChild(o); };
@@ -22,6 +31,11 @@
   document.getElementById("kit-box").innerHTML = kit
     ? `<strong>${esc(kit.name)}</strong> · <a href="kits.html">change kit</a>${kit.note ? `<br><small>${esc(kit.note)}</small>` : ""}`
     : `Using lab results. Have a kit instead? <a href="kits.html">Choose your kit</a> to see only the boxes it fills in.`;
+  if (thisSite) {
+    const n = SL.siteRecords(DATA, thisSite.code).length;
+    document.getElementById("kit-box").insertAdjacentHTML("beforeend",
+      `<br>Site: <strong>${esc(thisSite.name)}</strong>${thisSite.area ? " · " + esc(thisSite.area) : ""} · ${n} shared test${n === 1 ? "" : "s"} · <a href="data.html?site=${encodeURIComponent(thisSite.code)}">see this site's history</a>`);
+  }
 
   // Show/hide fields and pick number vs band for each one
   document.querySelectorAll(".field").forEach(div => {
@@ -104,9 +118,13 @@
       soilECe: num("soilECe"), lead_ppm: num("lead_ppm"), arsenic_ppm: num("arsenic_ppm"),
       location: { plume: radio("loc_plume"), industrial: radio("loc_industrial"), oldBuilding: radio("loc_oldBuilding"), busyRoad: radio("loc_busyRoad") }
     };
-    try { render(DigestateCalc.calculate(soil, D, R, T)); }
+    lastSoil = soil;
+    try { render(DigestateCalc.calculate(soil, D, R, T, local)); Share.show(); }
     catch (err) { out.hidden = false; out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   });
+
+  let lastSoil = null;
+  const Share = window.ShareResults.setup({ form, getSoil: () => lastSoil, kitSlug: kit ? kit.slug : "lab", D, R, DATA, site: thisSite });
 
   function timingSteps(r) {
     if (!r.isFood) {
@@ -152,6 +170,7 @@
         <li><strong>pH:</strong> ${esc(r.pHAdvice)}</li>
         <li><strong>Phosphorus:</strong> ${r.pBand}. <strong>Potassium:</strong> ${r.kBand}. <strong>Microbial biomass:</strong> ${r.mbClass}.</li>
         ${notes}
+        ${r.projectedPRise_ppm > 0 || r.projectedKRise_ppm > 0 ? `<li><strong>Next soil test:</strong> this plan should raise soil phosphorus by about ${r.projectedPRise_ppm} ppm and potassium by about ${r.projectedKRise_ppm} ppm (estimate from ${esc(r.projectionSource)}). Test again next year and share it to check!</li>` : ""}
       </ul>
       <details>
         <summary>Show the math</summary>
