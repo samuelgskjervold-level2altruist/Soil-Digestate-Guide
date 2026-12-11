@@ -184,3 +184,7 @@ details.inline summary { display:inline; cursor:pointer; color:var(--green); }
 .tip-bar { height:6px; background:#dfe6dc; border-radius:3px; overflow:hidden; margin:.35rem 0 .5rem; max-width:240px; }
 .tip-bar span { display:block; height:100%; background:var(--green); }
 @media print { .tip-box { display:none; } }
+.plan-lines details.why { margin:.3rem 0 0 5.5rem; font-size:.9rem; }
+.plan-lines details.why summary { cursor:pointer; color:var(--green); font-size:.85rem; }
+.plan-lines details.why p { margin:.35rem 0; }
+@media (max-width:600px) { .plan-lines details.why { margin-left:0; } }

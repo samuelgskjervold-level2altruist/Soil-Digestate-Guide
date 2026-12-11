@@ -256,6 +256,20 @@
     return `${r.daysBetween}+ days apart, all before planting (about ${(r.applications - 1) * r.daysBetween} days in total)`;
   }
 
+  // Small "Why N days?" note under the harvest wait: where the number comes from, and what a passed batch means.
+  function harvestWhy(r) {
+    const RAW = R.daysBeforeHarvest.untreated || { touchesSoil: 120, offSoil: 90 };
+    const chosen = lastSoil && lastSoil.batchKey ? (T.screens || []).find(x => DigestateCalc.batchStatus(x, R, new Date().toISOString().slice(0, 10)).key === lastSoil.batchKey) : DigestateCalc.latestScreen(T);
+    const st = chosen ? DigestateCalc.batchStatus(chosen, R, new Date().toISOString().slice(0, 10)) : null;
+    const passed = st && st.status === "ok" && st.ev.overall === "pass";
+    let body;
+    if (r.pathogenClass === "treatedTested") body = `<p>This PPF is listed as heat-treated and pathogen-tested. US food-safety rules let compost made by a proven heat treatment go on with no wait at all. The ${r.harvestDays} days here is a small extra margin for crops that touch the soil.</p>`;
+    else body = `<p>It isn't arbitrary, but it is borrowed. It is the US organic rule for <strong>raw manure</strong> (USDA National Organic Program): ${RAW.touchesSoil} days before harvesting crops that touch the soil and ${RAW.offSoil} days for crops that don't. We use it as a cautious stand-in because this PPF is not yet confirmed as heat-treated. US rules don't set a waiting time specifically for food-waste digestate.</p>
+      ${passed ? `<p><strong>${chosen.batchName ? `This batch (${esc(chosen.batchName)})` : "This batch"} passed every safety test posted on this site</strong>: metals under the US EPA "exceptional quality" limits, E. coli under ${(R.pathogenLimits || {}).ecoliMax_CFUperG || 1000} per gram and no Salmonella. Those are the same bacteria limits Europe sets for digestate and compost sold as fertilizer. Raw manure is usually spread with no testing at all, so a batch that passed has been checked far more thoroughly than raw manure. The wait stays the same until DVSA confirms how the batch was treated.</p>`
+        : `<p>Once a batch passes the safety tests posted on this site (metals, E. coli and Salmonella), it will have been checked far more thoroughly than raw manure, which is usually spread with no testing at all.</p>`}`;
+    return `<details class="inline why"><summary>Why ${r.harvestDays} days?</summary>${body}<p><small><a href="index.html#safety">See the safety tests</a></small></p></details>`;
+  }
+
   function render(r, status) {
     const stops = r.stops.map(w => `<div class="stop">✋ ${esc(w)}</div>`).join("");
     const warn = r.warnings.length ? `<div class="warn"><strong>⚠ Please note</strong><ul>${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
@@ -271,7 +285,7 @@
           <li><span>Each dose</span> ${r.perApp_gal} gal PPF + ${r.perAppWater_gal} gal water (1 : ${r.dilutionParts})</li>
           <li><span>When</span> ${shortTiming(r)}</li>
           <li><span>Then</span> water it in or rake it in within 1 hour</li>
-          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose</li>` : ""}
+          ${r.isFood && r.harvestDays > 0 ? `<li><span>Harvest</span> wait ${r.harvestDays} days after the last dose ${harvestWhy(r)}</li>` : ""}
         </ul>
       </div>`;
       steps = `
